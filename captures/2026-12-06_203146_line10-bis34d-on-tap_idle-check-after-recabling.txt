@@ -1,0 +1,6 @@
+# 2026-12-06_203146  line10-bis34d-on-tap_idle-check-after-recabling  5.00 s at 0.400 MS/s  range 50 Vpp  ch1=pin1 ch2=pin2 vs pin6
+# ch1 median 0.03 V, min 0.02, max 0.04; ch2 min 0.03, max 0.05; lost 0, corrupt 0
+
+# unique control frames: 0
+
+# unique status frames: 0

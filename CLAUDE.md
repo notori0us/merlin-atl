@@ -1,0 +1,89 @@
+# merlin-atl
+
+Reverse-engineering the signalling between classic AT&T Merlin "ATL" voice terminals and
+the control unit (analog voice, digital signalling on a separate control pair), on
+Chris's bench. Goal: a set emulator and a "mini Merlin" control unit, long term as a
+custom PCB. "Merlin" here always means this, not Asuswrt-Merlin.
+
+This folder on lyra is the working copy and the authority. It is a local git repository
+(since 2026-12-07, no remote) for the documents, tools and decoded captures; the raw
+captures and audio are too big for git (`.gitignore`) and exist only in the folder and
+in the snapshot on sagitta (`~/workspace/merlin-atl`, a plain rsync copy, last
+refreshed 2026-12-07). Commit when Chris asks or at the end of a session's write-up.
+
+## Read first
+
+1. `PLAN.md`: the goal, the phases, where we are, what is next, what waits for Chris.
+2. `PROTOCOL.md` then `BEHAVIOUR.md`: the wire, then what the control unit does with it.
+3. `BENCH.md` sections 1 and 2 before touching the bench: rules and current state.
+
+## Where to find it
+
+One subject per document; each fact has one home and the others link to it.
+
+| You want | Go to |
+|---|---|
+| Plan, progress, next steps | `PLAN.md` |
+| Pins, levels, frame, CRC, start-up, lamp addresses and values, address 18, alert codes, key codes | `PROTOCOL.md` |
+| What the 410 does: the model, rules R1-R11, each feature in a few lines | `BEHAVIOUR.md` |
+| Word-by-word sequences and timings behind a behaviour (the knowledge bank) | `BEHAVIOUR-SEQUENCES.md`, same section letters |
+| What a ring, tone or DTMF digit sounds like; how sounds were recorded | `SOUNDS.md` |
+| Acceptance list for the emulators: one row per behaviour with its capture | `SCENARIOS.md` |
+| Anything open: questions, ideas, hypotheses, decisions for Chris (the only such list) | `OPEN.md` |
+| Emulator roles, requirements, decisions, hardware evaluations, what to measure before a PCB | `DESIGN.md` |
+| Equipment, jacks, hookups, safety rules, test calls, procedures cheat sheet, state when last touched | `BENCH.md` |
+| Manuals and patents: what each holds, page pointers, patent facts, handoff status | `SOURCES.md` |
+| What happened on a given day; the evidence behind a claim | `notes/INDEX.md`, then the session file |
+| What a capture really holds | `captures/INDEX.md` (keyed by timestamp id, e.g. `2026-12-06_233356`) |
+| How to run or trust a tool; recording command lines and recipes | `tools/README.md` |
+| The research as it arrived on 2026-11-25 | `HANDOFF-2026-11-25.md` (frozen, never edit; its status table is in `SOURCES.md`) |
+| How the 2026-12-07 reorganisation was done; the audits | `notes/reorganisation-2026-12-07/` |
+
+Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`, microphone
+`.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted), `patents/`,
+`backups/` (document and tool archives from before the reorganisation), `.venv/`
+(project Python with numpy, matplotlib, faster-whisper).
+
+## State in ten lines (2026-12-07)
+
+- Every pin of the station jack has a measured job; the link layer, both word layouts,
+  all key codes and lamp addresses are decoded and CRC-checked on 722,380 frames.
+- The 410's behaviour is captured for every feature the bench can exercise (160
+  scenario rows); the set is a dumb terminal, all logic lives in the control unit.
+- Every alert code the 410 sends has been matched to its sound by microphone; the
+  410's tones and all twelve DTMF pairs are measured.
+- Passive capture is essentially finished. What is left needs driving a set (unseen
+  lamp codes 9, B, C, E; timing and level tolerances) or a decision by Chris.
+- Nothing has been built yet. Recommended next (not committed): a listen-only decoder
+  on the ESP32-C3 board Chris owns. See `PLAN.md`.
+
+## Rules for working here
+
+- **Provenance on every claim**: [M] measured (two or more captures), [M1] measured
+  once, [I] inference, [D] documentation (cite manual and page, or patent), [?] unknown.
+  Never upgrade a tag without new evidence. Bench facts come from Chris or a capture.
+- **No finding without a raw-capture check and a same-settings control**; untested =
+  hypothesis and goes to `OPEN.md`.
+- **Simpler as we learn more**: reference documents state the rule once and stay short;
+  tedious detail goes into the banks (`BEHAVIOUR-SEQUENCES.md`, the reference tables of
+  `SOUNDS.md`, `captures/INDEX.md`). Do not grow a reference document by appending.
+- **Log, then distil**: every bench session writes dated entries in `notes/` (append
+  only; old entries are never edited, corrections are new entries), then updates the
+  one document that owns the fact, `captures/INDEX.md` (`python3
+  tools/captures_index.py --check`), `OPEN.md`, `BENCH.md` section 2 and the progress
+  log in `PLAN.md`.
+- Captures go in `captures/` with date, time and stimulus in the name; names are never
+  changed afterwards (the index says what a file really holds).
+- **Bench safety** (`BENCH.md` section 1 has the full list): never a signal lead on pin
+  3 (-48 V); laptop on battery while the scope is connected; one recording at a time;
+  wait for Chris's "go". **Nothing is connected to drive a set, plugged into an "Other"
+  jack or bridged until a written plan exists and Chris has agreed.** No System Reset
+  (`*99`) or `*4n`. Power off before touching a cartridge.
+- **Calls**: test calls only to 141-144 with `tools/ring_merlin.sh`; 101/102 are the
+  internal testers; Chris's own number only for bench tests he asks for; never anyone
+  else's number.
+- **Not to emulate**: this 410 loses all programming at power-off (aged Feature Package
+  2 battery). Assume factory defaults after any power-off and read the state off the
+  lamps.
+- Scope: classic Merlin 206/410/820/Plus and ATL sets. MLX (Legend) and 4400 (Magix)
+  are different protocols and out of scope.

@@ -1,0 +1,12 @@
+# Git holds the documents, the tools, the decoded captures (.txt) and the small pictures.
+# The raw evidence is too big for git and lives only in the folder itself
+# (and in the snapshot on sagitta): see captures/INDEX.md.
+captures/*.csv
+captures/*.csv.zst
+captures/*.csv.zst.part
+captures/*.wav
+captures/*.npz
+.venv/
+__pycache__/
+# written into the current folder by the Digilent Adept runtime on every AD3 run
+DebugErc.log
