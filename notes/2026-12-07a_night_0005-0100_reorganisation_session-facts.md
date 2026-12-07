@@ -223,3 +223,15 @@ B-11, B-12, B-33, B-41, H-10, D-18 updated; new B-43, B-44, H-14, A-19, A-20, D-
 (two "really holds" cells), `notes/INDEX.md`. `PROTOCOL.md`, `BEHAVIOUR.md` and
 `BEHAVIOUR-SEQUENCES.md` needed no change: the figures they quote (1.05 s per 4.21 s,
 0.6 s beep, stored-digit timing) stand as rounded.
+
+### 2026-12-07 03:30 git repository; snapshot on sagitta refreshed (not bench work)
+
+- The folder is a local git repository since tonight (no remote): documents, tools,
+  decoded `.txt`, pictures, `sounds/`. Raw `.csv.zst`, audio `.wav` / `.npz`, `.venv/`
+  and `DebugErc.log` are ignored (`.gitignore`).
+- Chris: "you can do the sagitta snapshot copy". Whole folder except `.venv/` and
+  `DebugErc.log` copied by tar over ssh (lyra has no rsync) into a new folder on sagitta;
+  all files verified there by SHA-256 against a list made on lyra; then swapped in as
+  `~/workspace/merlin-atl`. The earlier snapshot was renamed
+  `~/workspace/merlin-atl.old-2026-12-07` and not deleted; apart from the uncompressed
+  `.csv` files and a `DebugErc.log` it holds nothing the new one lacks (D-20).

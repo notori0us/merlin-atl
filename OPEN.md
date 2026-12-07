@@ -11,7 +11,7 @@ left is small.
 - Waiting for Chris: the order of the build phases (D-1), whether and when to drive a
   set (D-2), hardware purchases (D-3), pulling the cartridge and a brief power cut
   (D-9, D-15), the cartridge battery (D-10), the two hypotheses (D-11), the bench
-  state (D-12), opening a set (D-18), refreshing the sagitta snapshot (D-20),
+  state (D-12), opening a set (D-18),
   listening to the synthesised sounds (D-21).
 - Two untested hypotheses from cross-reading, both [I]: the alert code is the ring
   word of US 4,477,697 (A-1); bits 14 and 15 are a retransmission scheme (A-2). The
@@ -245,7 +245,7 @@ Decided rows stay so nobody reopens them by accident.
 | D-17 | A take launcher that starts recordings and places the test call | Needs Chris's say-so before it is written | captures audit 4 |
 | D-18 | Opening a set (photograph the board, probe the sounder) | Open; never asked. A probe on the sounder would settle B-33, B-43 and H-14 | handoff 6 |
 | D-19 | Idea: "micro merlin (SIP phone to a single merlin line, simplified feature set)" | Noted for the future by Chris 2026-12-07 (in the session); not a phase. `DESIGN.md` section 1 | session |
-| D-20 | Refresh the snapshot on sagitta: it was copied before the 2026-12-07 compression and table rewrite, so it still holds the 5.7 GB of `.csv`; the `.csv.zst` files on lyra have no second copy | Open; touches another host, so Chris to say | session 2026-12-07 01:10 |
+| D-20 | Refresh the snapshot on sagitta after the 2026-12-07 compression and rewrites | Done 2026-12-07 (Chris agreed): full copy without `.venv`, every file checked by SHA-256; the snapshot of before is kept beside it as `~/workspace/merlin-atl.old-2026-12-07` (5.7 GB, nothing in it that the new one lacks) until Chris removes it | session 2026-12-07 01:10 |
 | D-21 | Listen to the synthesised sounds in `sounds/` beside the real set: do the "matched" files sound right apart from the timbre? They were rendered at night and checked numerically only; nothing was played aloud | Open; Chris, by ear, at a bench session | A-6 report 1, 6 |
 
 ## 6. Closed
