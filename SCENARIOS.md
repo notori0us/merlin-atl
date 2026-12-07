@@ -61,7 +61,7 @@ Legend, by pointer (one copy of each table exists, in `PROTOCOL.md`):
 | B3 | Lifts the handset on the selected line [sta] | Line lamp 2 -> 3 only (no own busy lamp) | `2026-12-05_222201`, `2026-12-06_155053` | B.2 | M |
 | B4 | Dials digits on an outside line [any] | Nothing. The set sends key codes; the user hears the line's dial tone and the DTMF the control unit makes | `2026-12-06_022000` | B.3 | M +ear |
 | B5 | Presses Speaker on hook; presses it again [any] | `18=4`, `8E=1`, line lamp 2 -> 3 ([att] also `93=1`); second press reverses | `2026-12-04_235829`, `2026-12-05_133529`, `2026-12-06_185941` | B.4 | M |
-| B6 | Outside call arrives on a Ring line [any] | Line lamp 2 -> 6; alert 8F every 5.125 s, the first from 25 ms before to 0.97 s after the lamp word | `2026-12-05_232746`, `2026-12-05_233244`, `2026-12-06_143850` | B.5 | M |
+| B6 | Outside call arrives on a Ring line [any] | Line lamp 2 -> 6; alert 8F every 5.125 s, the first on the next 1.025 s tick, from 25 ms before to 1.000 s after the lamp word | `2026-12-05_232746`, `2026-12-05_233244`, `2026-12-06_143850` | B.5 | M |
 | B7 | Answers it by lifting [any] | Line lamp 6 -> 3; the alerts stop | `2026-12-05_232746` | B.5 | M |
 | B8 | Outside call arrives on a Delayed Ring line [sta] | Lamp 6 for one poll, then 4, marker to the next line; 8.9 s later lamp 6 again, alert 8F from 9.6 s after arrival | `2026-12-05_234746` | B.6 | M1 |
 | B9 | Outside call arrives on a No Ring line [sta] | Lamp 6 for one poll, then 4, marker moves; no alert; lamp 0 and marker back when the caller gives up | `2026-12-05_234909` | B.6 | M1 |
@@ -115,7 +115,7 @@ Legend, by pointer (one copy of each table exists, in `PROTOCOL.md`):
 | C24 | Two transfers arrive one after the other [target] | The newer takes the marker (6), the older drops to 4; alert 97 restarts on each arrival; a lift answers the newer; afterwards the older becomes 6 and rings again | `2026-12-06_194818` | C.9 | M1 |
 | C25 | A transfer returns to its sender while it rings here [target] | Nothing marks it; alert 97 goes on; both sets ring | `2026-12-06_002638`, `2026-12-06_194818` | C.6 | M +ear |
 | C26 | Presses Conference, then a free line, and dials [any] | Nothing for Conference; that line lamp 2 then 3 (both lines at 3); digits silent | `2026-12-06_182657`, `2026-12-06_182924` | C.11 | M +ear |
-| C27 | Presses Hold on a two-line conference; retrieves; or hangs up while holding [any] | `83=7`, `85=7`, `83=3`, `85=3`, `83=1`; after 0.85 to 2 s `85=8`, `83=8`. One line button brings both back. On hang-up both stay 8 | `2026-12-06_182657`, `2026-12-06_182924` | C.12 | M +ear |
+| C27 | Presses Hold on a two-line conference; retrieves; or hangs up while holding [any] | `83=7`, `85=7`, `83=3`, `85=3`, `83=1`; then the lamp scan brings `85=8`, `83=8` (0.85 to 1.875 s after `83=1` in three presses). One line button brings both back. On hang-up both stay 8 | `2026-12-06_182657`, `2026-12-06_182924` | C.12 | M +ear |
 | C28 | Presses a held line's button with the handset down, then lifts [holder] | Selected-line lamp 0, held line lamp A (stays A until the lift), then A -> 3 | `2026-12-06_211530`, `2026-12-07_000014` | C.2 | M, look of A unknown |
 | C29 | Switches Privacy off while another station is waiting on the line [any] | That station is let in at once: line lamp 3 -> 6 -> F | `2026-12-06_010019` | C.14 | M1 |
 | C30 | A transfer arrives at a station whose personalized ring is 1 [target] | As C6 with alert 37 in place of 97 | `2026-12-06_234331`, `2026-12-06_234457` | C.5, 0.5 | M |
@@ -268,7 +268,7 @@ Details: `BEHAVIOUR.md` part 4 and `BEHAVIOUR-SEQUENCES.md` sections L and M.
 | N4 | 350 + 440 Hz dial tone, 480 + 620 Hz reorder, hold music on outside lines | Made by the house PBX and passed through | `2026-12-06_212551` | M |
 | N5 | A pulse-dialled call completes | The gateway accepts loop pulses | `2026-12-06_200325` | K.3 |
 | N6 | Line B's red lamp on the 10-button set never lights; the BIS-10's P contact chatters | Faults of those sets | `2026-12-06_163143`, `2026-12-05_134154` | M |
-| N7 | Single polls with bits 14 or 15 set or a failed CRC in the middle of a session; plug-in junk | Capture or line glitches as far as is known (hypothesis in `OPEN.md`) | `2026-12-06_173954`, `2026-12-06_212132` | M |
+| N7 | Single polls with bits 14 or 15 set in the middle of a session; control frames sent weak on pin 1; plug-in junk | The flagged words are on the wire with valid check bytes (meaning: `OPEN.md` A-2); the weak frames may be a fault of this bench (`OPEN.md` B-42). No check byte fails in any capture | `2026-12-06_173954`, `2026-12-06_212132` | M |
 
 Start-up after power-on (A3, A6) is real behaviour and is to be emulated; only the memory
 loss is not.
@@ -289,9 +289,9 @@ only records what was done, because the lab log's headings cite the T numbers.
 | T6 | Restricted station dials out | done | I1-I4 | `2026-12-06_185503`, `2026-12-06_185757`, `2026-12-06_185941`, `2026-12-06_200627`, `2026-12-06_201757` | digits beyond the second; tones were by ear only |
 | T7 | Recall during a call | done | B24 | `2026-12-06_181937`, `2026-12-06_212132` | length of the flash (needs a scope on the line jack) |
 | T8 | Speaker pressed while on the handset | done | B18 | `2026-12-06_181731` | - |
-| T9 | Conference variants | part done | C26, C27, C11 | `2026-12-06_182657`, `2026-12-06_182924` | Conference after Transfer; conference with an intercom party; why the second hold step waits 0.85 to 2 s |
+| T9 | Conference variants | part done | C26, C27, C11 | `2026-12-06_182657`, `2026-12-06_182924` | Conference after Transfer; conference with an intercom party |
 | T10 | Hold for more than three minutes | done | C4, C18 | `2026-12-06_183326`, `2026-12-06_224935`, `2026-12-06_225745` | what starts the reminder timer |
-| T11 | Transfer Return counts | done | C19, C20, G6 | `2026-12-06_173551`, `2026-12-06_173829`, `2026-12-06_173954`, `2026-12-06_174738` | spread at one count; the 26 s of `2026-12-06_002638`; the count entry itself was made off the tap |
+| T11 | Transfer Return counts | done | C19, C20, G6 | `2026-12-06_173551`, `2026-12-06_173829`, `2026-12-06_173954`, `2026-12-06_174738` | spread at one count; the count entry itself was made off the tap |
 | T12 | Group page answered by lifting | done | D19 | `2026-12-06_182211` | - |
 | T13 | Line selection with no lines | done | B25 | `2026-12-06_185139`, `2026-12-06_202901` | why the marker moved late the first time |
 | T14 | All lines busy, then off hook | done | B20 | `2026-12-06_200005` | - |

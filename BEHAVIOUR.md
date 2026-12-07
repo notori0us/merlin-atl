@@ -128,27 +128,27 @@ reported. [M] Seq B.4, H.
 
 ### R6. Alerts
 
-An alert word makes the set sound one figure (one ring, one beep). Every alert word is
-preceded one poll earlier by 0x0000. A ring is repeated by sending the word again every
-5.125 s (5.100 to 5.199 s seen) while the condition lasts, and stopped by not sending it
-again. A set that is off hook, or whose speaker carries an announcement, gets the subdued
-form (bit 2 of the type cleared [I]). Ring-type alerts carry the called station's
-personalized ring in the top three bits; the codes below are for the factory ring 4. [M]
-Seq 0.5.
+An alert word makes the set sound one figure (one ring, one beep) and is preceded one poll
+earlier by 0x0000. The control unit keeps a free-running tick of 1.025 s (41 polls). The
+first alert of a run waits for the next tick (25 ms before to 1.000 s after its lamp
+word); the ring repeats on every fifth tick after it (5.125 s) while the condition lasts
+and stops by not being sent again. The tick slips late, never back, so gaps run from
+5.050 to 5.200 s (mean 5.134 s). A lone 0x0000 on a tick follows a lift and stands where a
+once-only subdued ring would have repeated. A set that is off hook, or whose speaker
+carries an announcement, gets the subdued form (bit 2 of the type cleared [I]). Ring-type
+alerts carry the called station's personalized ring in the top three bits; the codes
+below are for the factory ring 4. [M] Seq 0.5.
 
 | Event | Full | Subdued | Repeats | Carries the ring choice |
 |---|---|---|---|---|
 | Outside call ringing | 8F | 8B | 5.125 s; subdued once | yes [M] |
 | Transfer ringing; transfer returned to its sender | 97 | 93 | 5.125 s; subdued once | yes [M] |
 | Hold reminder; a requested line is free; reminder to the sender when Transfer Return is off | 96 | 92 | reminder every 62.8 s; the others once | not tested |
-| Intercom call ringing (Voice Announcement Disable) | 0E | 0A | 5.125 s; subdued once, with a lone 0x0000 5.1 s later | no |
+| Intercom call ringing (Voice Announcement Disable) | 0E | 0A | 5.125 s; subdued once | no |
 | Manual Signaling | 05 | 01 | sounds until the 0x0000 sent when the key is released | no |
 | Program-mode reminder | 83 | - | 5.125 s | yes [M] |
 | Refusal in administration | D6 | - | once per press | no |
 | System Reset confirmed | BE | - | once | no |
-
-The first ring of a call is not tied to its lamp word: it came from 25 ms before to 0.97 s
-after it. [M; cause ?]
 
 ### R7. Station lamps
 
@@ -188,11 +188,11 @@ when idle seizes and releases the selected line. [M] Seq J.
 
 | Timer | Value | Tag |
 |---|---|---|
-| Ring repeat | 5.125 s | [M] |
+| Ring repeat | 5.125 s = five ticks of 1.025 s (R6) | [M] |
 | Delayed Ring | marker back after 8.9 s, first ring 9.6 s after arrival | [M1] |
-| Hold reminder | first 58.8 to 62.6 s after Hold, then every 62.8 s; what starts it is open | [M] |
-| Transfer Return, count 1 / 3 / 5 | 0.65 s / 12.7 to 18.4 s / 21.95 s after the last dialled digit: about one ring period per count | [M] |
-| Hold of a conference, second step | 0.85 to 2.0 s | [M] |
+| Hold reminder | first 58.8 to 62.6 s after Hold, then every 62.8 s; not on the tick, not started by the hang-up; what times it is open | [M] |
+| Transfer Return, count 1 / 3 / 5 | 0.65 s / 12.7 to 18.4 s / 21.95 s after the last dialled digit: about one ring period per count, but its own timer, not on the tick | [M] |
+| Hold of a conference, second step | left to the lamp scan: the wait is the scan's distance from those lamps at the Hold key plus 8 to 10 polls, about 0.2 to 2.4 s | [M] |
 | Failed Call Pickup | Intercom dropped after 4.2 s | [M1] |
 | Intercom ringing tone to the caller | 1.05 s on per 4.21 s, not in step with the 0E words | [M] |
 | Stored-number dialling | first digit 3.3 s after an on-hook seizure; 65 ms tone, 43 ms gap; pause 1.65 s | [M] |
@@ -203,7 +203,7 @@ when idle seizes and releases the selected line. [M] Seq J.
 
 - **Entry to program mode** (status bit 10): about 150 ms later `80=0`, `90=0`, `A0=0`;
   `81=1` if voice announcements are allowed, else 0; each line lamp shows its ring option
-  (6 Ring, D Delayed Ring, 4 No Ring); alert 83 within 0.65 s and then every 5.125 s.
+  (6 Ring, D Delayed Ring, 4 No Ring); alert 83 on the next tick (within 0.9 s), then as R6.
   Feature lamps are blanked.
 - **Exit:** the three clear words again, then the normal picture (marker 2, other line
   lamps 0, `81=0`); the reminder stops.
@@ -264,7 +264,7 @@ when idle seizes and releases the selected line. [M] Seq J.
 | Transfer to a set with Do Not Disturb | not delivered (sender's lamp stays 8); delivered when Do Not Disturb goes off; else returns as usual | [M] | C21 | C.8 |
 | Two transfers at one set | the newest takes the marker (6), the older 4; alert 97 restarts on each arrival | [M1] | C24 | C.9 |
 | Conference | Conference, then a line button (R3). Hanging up releases both lines | [M] | C10, C26 | C.11 |
-| Hold of a conference | both lines 7, 3; first line 1; after the wait of R10 both 8. One line button retrieves both | [M] | C27 | C.12 |
+| Hold of a conference | both lines 7, 3; first line 1; the scan then brings both 8 (R10). One line button retrieves both | [M] | C27 | C.12 |
 | Drop | Drop, then a line button (R3) | [M] | C11, C12 | C.13 |
 | Bridging and Privacy | R3. With Privacy on (button lamp 1) nothing changes here and the other station hears silence; switching it off lets a waiting station in | [M], Privacy [M1] | C13, C14, C29 | C.14 |
 | Call Pickup | Intercom, `#3` + station (or a pickup button + station): `81=3,2,0` and the ringing line 4, 1, 3. Nothing to pick up: R10 | [M] | C15, C16 | C.15 |
@@ -363,12 +363,12 @@ Seen on this bench and not behaviour of a healthy Merlin (Seq L, M; `SCENARIOS.m
 - What the house PBX gateway does: its dial tone and reorder tone, the 0.8 s before
   Automatic Hold Release (emulate "release on the line's disconnect signal"), the second
   dial tone and ring-back after Recall, hold music, pulse dialling being accepted.
-- Faults of single sets (a dead lamp, a chattering P contact) and single corrupted polls.
+- Faults of single sets (a dead lamp, a chattering P contact); weak pin 1 frames [?] (B-42).
 
 ## 5. The largest unknowns
 
 Listed in `OPEN.md`; the ones that touch a rule above: what lamp value A looks like; what
-starts the hold-reminder timer; why Transfer Return times spread at one count; the
-hang-up threshold between 50 and 200 ms; whether the first ring waits for a system
-cadence; the start-up wait (6.5 s in the captures; the log's 3 s was a misreading); what a joining, a blocked or a Do Not Disturb
-station is itself sent.
+times the hold reminder and Transfer Return, and why return times spread at one count;
+the hang-up threshold between 50 and 200 ms; whether the 1.025 s tick is one clock or one
+per station; the start-up wait (6.5 s in the captures; the log's 3 s was a misreading);
+what a joining, a blocked or a Do Not Disturb station is itself sent.

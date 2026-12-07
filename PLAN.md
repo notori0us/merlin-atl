@@ -56,7 +56,8 @@ the line interface sketch. The hardware advice is agent research from documentat
    ring by microphone (B-11), the Auto Dial stop question (B-8), the intercom error
    tone on the data pair (B-10).
 3. Simulator: replay every capture, which also proof-reads `SCENARIOS.md` (A-5).
-4. Analysis without the bench: the two hypotheses (A-1, A-2, A-4b), timing study (A-3).
+4. Analysis without the bench: hypothesis A-1; what the census and the timing study of
+   2026-12-07 left open (A-3, A-16 to A-18).
 5. Write the plan for driving a set (H-6) so phase 6 can be decided on paper.
 
 Waiting for Chris: order of phases 5 to 9 (D-1); whether and when to drive a set
@@ -90,3 +91,6 @@ Newest last; append one line per session or milestone.
   split into `notes/`, capture index, tool fixes. Snapshot copied to sagitta.
 - 2026-12-07 01:10: tidy-up, no bench work: `BEHAVIOUR-SEQUENCES.md` rewritten as tables
   (A-14); raw captures compressed to `.csv.zst`, 5.74 GB to 0.79 GB (A-15).
+- 2026-12-07 02:00: two offline analyses, no bench work: flag-bit census (A-4b closed, A-2
+  stays [I]) and timing study (A-4 closed, A-3 narrowed: alerts ride a 1.025 s tick).
+  Reports in `notes/analysis-2026-12-07/`; three read-only tools added.

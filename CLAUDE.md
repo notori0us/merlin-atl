@@ -38,6 +38,7 @@ One subject per document; each fact has one home and the others link to it.
 | How to run or trust a tool; recording command lines and recipes | `tools/README.md` |
 | The research as it arrived on 2026-11-25 | `HANDOFF-2026-11-25.md` (frozen, never edit; its status table is in `SOURCES.md`) |
 | How the 2026-12-07 reorganisation was done; the audits | `notes/reorganisation-2026-12-07/` |
+| Offline analyses of the captures (flag-bit census, timing study, sound synthesis): method, tables, raw checks | `notes/analysis-2026-12-07/` |
 
 Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`, microphone
 `.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted), `patents/`,

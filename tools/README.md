@@ -18,6 +18,9 @@ State as of 2026-12-07; section 9 lists what changed that day.
 | `decode_atl.py` | sample CSV to one line per poll; the decoder library of `capture_atl.py` | `python3` | no |
 | `timeline.py` | decoded `.txt` to one line per change, and the alert-word listing (`--alerts`) | `python3` | no |
 | `captures_index.py` | lists the capture sets and checks them against `captures/INDEX.md` | `python3` | no |
+| `alert_grid.py` | decoded `.txt` to alert words, lone 0x0000 words and their place on the 41-poll (1.025 s) tick | `python3` | no |
+| `flag_census.py` | decoded `.txt` (all of them) to every word with bit 15 or 14, with context, and every irregular line | `python3` | no |
+| `raw_window.py` | raw `.csv.zst` to the bursts of a time window: sample trace, bits, check byte, cell voltages | `python3` | no |
 | `audio_tones.py` | audio-pair `.npz` to tones per 0.1 s window | `.venv/bin/python` | no |
 | `dtmf_bursts.py` | audio-pair `.npz` to bursts in the DTMF band with exact frequencies | `.venv/bin/python` | no |
 | `mic_events.py` | microphone `.wav` to sound events (start, length, level, spectrum) | `.venv/bin/python` | no |
@@ -138,15 +141,16 @@ bits are then printed raw instead of hex), `undef=N` (bits between the threshold
 `bit=X us` (bit clock more than 3 % off), `no-reply`, `C-crc!` / `S-crc!` (check byte
 wrong; none occurs in any capture so far).
 
-Three things in these files look like data and are not [M, found by scanning all
-decoded files, 2026-12-06 and 2026-12-07]:
+Four things in these files look like data and are not [M, found by scanning all
+decoded files, 2026-12-06 and 2026-12-07; the second re-read from the raw samples,
+`notes/analysis-2026-12-07/A-4b_flag-bit-census.md`]:
 
 | Artefact | Looks like | How to tell | Where |
 |---|---|---|---|
 | Burst cut off by the end of the recording | a short bit string in the C column; when it is four bits long it reads as a hex word: `C 0001  S -  len=4 no-reply` looks like alert 01 | last line of the file, a `len=` flag, no check byte after the word | `2026-12-04_235323` (`C 00010`), `2026-12-05_235934` (`C 0001`) |
-| Control frame damaged in mid-frame | the frame is printed as two bit strings, and the set's reply follows as a line of its own with the status word in the C column: `C 0042 2b  S -  no-reply` | the line comes 0.2 to 0.7 ms after the previous one instead of 25 ms | `2026-12-06_023736` (three times), `2026-12-06_140241`, `2026-12-06_163143`, `2026-12-06_183326`, `2026-12-06_194818`, `2026-12-06_202901`, `2026-12-06_203952`, `2026-12-06_212132`, `2026-12-06_234457` |
+| Control frame with bit cells under the 0.8 V threshold. On the wire it is complete and valid (the control unit's pin 1 level sagged for that frame) and the set answers it normally; it is not damaged | the frame is printed as one bit string with `len=` or `undef=`, or as two bit strings with the set's reply as a line of its own, status word in the C column: `C 0042 2b  S -  no-reply` | a raw bit string in the C column in mid-stream; the lone line comes 0.2 to 0.7 ms after the previous one instead of 25 ms. `raw_window.py --thr 0.3` reads the frame | `2026-12-06_023736` (four), `2026-12-06_140241`, `2026-12-06_163143`, `2026-12-06_173954` (five, at 33.0-33.5 s; two of them are the flagged words 9920 and d920), `2026-12-06_183326` (two), `2026-12-06_194818`, `2026-12-06_195129`, `2026-12-06_202901`, `2026-12-06_203952` (two), `2026-12-06_204825`, `2026-12-06_212132`, `2026-12-06_234457` |
 | Recording starts in the middle of a poll | first line `C 0042 2b  S -  no-reply`: the set's reply without its control frame | first line of the file; the next line follows after 24.3 ms | `2026-12-06_153709`, `2026-12-06_154814` |
-| Plug and unplug transients | runs of junk frames of odd length (`C 1  S 1  len=1 ...`) | `len=` flags, lines a fraction of a ms apart | `2026-12-05_134154`, `2026-12-06_190225`, `2026-12-06_173954` at 33.0-33.5 s |
+| Plug and unplug transients | runs of junk frames of odd length (`C 1  S 1  len=1 ...`) | `len=` flags, lines a fraction of a ms apart | `2026-12-05_134154`, `2026-12-06_190225`, `2026-12-06_023736` at 44.7 and 55.8 s (its frame at 55.81 s is really damaged on the wire) |
 
 `0043` and `0042` are the idle status words of the sets (`0043` = line 10 (BIS-34D),
 `0042` = the other sets), and `0043` is also a genuine alert word (program reminder in
@@ -232,6 +236,10 @@ Limits and pitfalls:
   words (first artefact of section 3). Not changed, because that would change the
   format of every future `.txt`.
 - A lone burst is always called the control frame (second and third artefact).
+- The default threshold of 0.8 V cuts frames that are complete but weak (second
+  artefact). At `--thr 0.3` all but two answered control frames in the collection
+  decode. The default and the stored `.txt` files were left as they are; whether to
+  change either is `OPEN.md` A-17.
 - Reading a large raw file (100 MB as `.csv`, about 13 MB as `.csv.zst`) takes minutes
   and a lot of memory; the `.txt` is already there.
 - The self-test synthesises frames at the patent's 25.3 ms period, not the measured
@@ -250,6 +258,68 @@ Reads file names, the first line of each `.txt` and the header of each `.wav`. I
 never reads the raw samples (`.csv.zst`, or a `.csv` not yet compressed). The kind comes from the extensions and from `pins4-5`,
 `pins7-8` or `mic-` in the name; a file named otherwise is "other". The hand-written
 columns of `INDEX.md` are not checked.
+
+### alert_grid.py
+
+    python3 tools/alert_grid.py --summary captures/*.txt        counts and residual histograms
+    python3 tools/alert_grid.py --alerts | --zeros | --starts | --gaps FILE.txt [...]
+    python3 tools/alert_grid.py --events FILE.txt [T0 [T1]]     timeline plus the non-scan zeros
+    python3 tools/alert_grid.py --words FILE.txt N0 N1          non-filler control words by poll index
+
+Input: decoded `.txt` files, read with the parser of `timeline.py` (which it imports).
+It gives every poll an index counted from time, so a lost or split line does not shift
+it, and places alert words and 0x0000 words on the 41-poll tick: `m41` is the tick
+phase, `res` the distance in polls from the previous tick observation of the same
+capture, less whole ticks. `--starts` sets the first alert of each run against the lamp
+word that announced the call; `--gaps` lists the repeat gaps; `--events` is the
+`timeline.py` listing with poll index, tick phase, phase-bit position and scan position
+on every line. The classes (R ringing alert, K key-caused alert, L lone zero, E, S, Q)
+are defined in `--help`. Written for the timing study
+(`notes/analysis-2026-12-07/A-3_timing-study.md`), which shows its output.
+
+Limits: poll index and phases are per capture and must never be compared between two
+captures. The tick is only known where something was sent on it. The classes are
+rules of thumb (class Q is "doubtful" by name). Read-only, standard library.
+
+### flag_census.py
+
+    python3 tools/flag_census.py                       every captures/*.txt
+    python3 tools/flag_census.py --raw DIR             the same, plus tables from raw listings
+
+Prints every decoded line that carries a 24-bit word with bit 15 or 14 in either
+column, with three lines before and after, sorted into power-up, unplug, plug-in and
+answered; every attach with its first status word; every irregular line (`len=`,
+`undef=`, `bit=`, a lone burst, a poll off the 25.00 ms period) as edge, transient or
+mid-stream; totals. A lone-burst line is read as the set's reply. `--raw DIR` adds what
+the `.txt` cannot show (weakest bit cell of each answered control frame, reply delays,
+bursts that are no clean frame even at 0.3 V); DIR holds one `raw_window.py --brief
+--thr 0.3` listing per capture, named `<id>.txt` (the loop is in `--help`; about 5
+minutes on one core for all 124 captures). Written for the flag-bit census
+(`notes/analysis-2026-12-07/A-4b_flag-bit-census.md`).
+
+Limits: an argument that is not `--raw DIR` is taken as a file name, so a mistyped
+option gives "no decoded captures found" and exit status 0. The buckets are decided
+from neighbouring lines; the report corrects one pairing by hand (its section 3.6).
+Read-only, standard library.
+
+### raw_window.py
+
+    python3 tools/raw_window.py captures/<id>_<label>.csv.zst T0:T1 [T0:T1 ...] [--brief | --samples] [--thr 0.8]
+
+T0 and T1 are milliseconds on the time scale of the decoded `.txt`. The raw file is
+streamed and reading stops after the last window, so a look at one poll costs seconds.
+For every burst in a window it prints start, length, a one-character-per-sample trace,
+the bits read on the nominal 25 us grid (median of the middle 60 % of each cell), the
+word with check byte and CRC verdict when the burst is 24 clean bits, and cell and
+driver voltages. `--brief` prints one line per burst (with the quiet time before it and
+the weakest bit cell); `FILE 0:1e9 --brief --thr 0.3` lists a whole capture. `--samples`
+prints the samples themselves.
+
+It does not use `decode_atl.py`, which fits the bit clock and takes one sample per
+bit; so it is a second, independent reading of a suspect frame. Limits: `--thr` sets
+both what counts as a bit (above it) and as a burst (above half of it), so the same
+frame reads differently at 0.8 and 0.3 V; bits between the thresholds print as `?`.
+Read-only, standard library.
 
 ## 5. Analysis tools for audio and microphone files
 
@@ -468,7 +538,9 @@ Rules for the hand-written columns: `captures/INDEX.md`, "Keeping this file curr
 | | bit-clock warning | more than 3 % off |
 | `capture_atl.py` | burst gate | 0.4 V differential, 150 us margin |
 | | settle time before recording | 2 s |
-| `timeline.py` | stray-burst limit | a line under 5 ms after the previous one |
+| `timeline.py`, `flag_census.py` | stray-burst limit | a line under 5 ms after the previous one |
+| `alert_grid.py` | tick; ring period | 41 polls; 205 polls |
+| `raw_window.py` | bit threshold; burst gate | 0.8 V differential (`--thr`); half of it |
 | `audio_tones.py` | window | 0.1 s (10 Hz steps) |
 | | loud / listed line | 8 mV rms / 4 mV peak |
 | `dtmf_bursts.py` | band | 650-1700 Hz; low group 650-1000, high group 1150-1700 |
@@ -522,6 +594,7 @@ existing captures. Capture tools were not run.
 | `decode_atl.py` | docstring; warning on standard error when a project capture is decoded without `--ch diff` | none on standard output |
 | `capture_atl.py`, `capture_audio.py`, `ring_merlin.sh` | docstring and usage comment only (code compared with the earlier copy: identical) | none |
 | `captures_index.py` | new | |
+| `flag_census.py`, `raw_window.py`, `alert_grid.py` | new (02:00, written by the two offline analyses); they read files only | |
 | `tools/__pycache__/` | removed (stale bytecode of 2026-12-04, build output) | |
 
 Known defects left alone because the fix is not clearly safe: the default `--ch 1` of

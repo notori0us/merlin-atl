@@ -13,8 +13,13 @@ left is small.
   (D-9, D-15), the cartridge battery (D-10), the two hypotheses (D-11), the bench
   state (D-12), opening a set (D-18), refreshing the sagitta snapshot (D-20).
 - Two untested hypotheses from cross-reading, both [I]: the alert code is the ring
-  word of US 4,477,697 (A-1); bits 14 and 15 are a retransmission scheme (A-2).
-- Cheapest next bench items: B-11 (two unrecorded sounds), B-8, B-10, B-12, B-30.
+  word of US 4,477,697 (A-1); bits 14 and 15 are a retransmission scheme (A-2). The
+  census of 2026-12-07 found nothing against A-2 but could not test it.
+- Two offline studies of 2026-12-07 closed A-4, A-4b and most of A-3: ring timing is a
+  1.025 s tick (`BEHAVIOUR.md` R6). Left over: the timer behind the hold reminder and
+  Transfer Return (B-25, B-26, A-16), weak frames on pin 1 (B-42, A-17).
+- Cheapest next bench items: B-11 (two unrecorded sounds), B-42 (passive check of the
+  tap cord), B-8, B-10, B-12, B-30.
 - Only a driven line can answer: timing tolerances, unseen lamp values and alert
   codes (H-2 to H-5).
 
@@ -76,22 +81,37 @@ From O-49, O-72; frozen handoff 2.3.
 Hypothesis: control bit 15 = "no valid reply to my last poll" (the accepted reading at
 unplug and power-up), status bit 15 = "your last frame was bad", bit 14 = acknowledges
 the other side's flag. This would be the scheme the link patent describes without
-giving the encoding. The log had filed these frames as glitches; all have valid CRCs
-[M, lines re-checked 2026-12-07]:
+giving the encoding. Census of all 124 captures, 2026-12-07
+(`notes/analysis-2026-12-07/A-4b_flag-bit-census.md`, which has the detail): outside the
+power-up and unplug runs the bits occur in 4 captures, 8 exchanges, all on the wire with
+valid check bytes [M, raw-checked]:
 
 | Capture | Line | Control word | Status word | Context |
 |---|---|---|---|---|
-| `2026-12-06_023736` | 1142-1143 | `c043` in the control slot (the set's reply after a garbled control frame), then `8100` | `4043` | display set just plugged in |
+| `2026-12-06_023736` | 1141-1143 | `0100` cut by a 15 us dropout, then `8100` | `c043`, `4043` | display set being plugged in; the one flagged first reply in seven attaches, so plug-in is not a class of its own |
 | `2026-12-06_140832` | 77 | `8a80` (the previous `1a80` again, with bit 15) | `4043` | idle scan |
 | `2026-12-06_173954` | 1330 | `9100` | `4042` | idle |
-| `2026-12-06_173954` | 1339-1341 | two undecodable frames, then `d920` (sent as `1920` 75 ms earlier) | `c042`, `c042`, `4042` | |
-| `2026-12-06_212132` | 500 | `9100` after a corrupted exchange | `4143` | line 11 going off hook |
+| `2026-12-06_173954` | 1339-1341 | `9920`, `d920`, `d920` (sent as `1920` one poll earlier). The first two are printed as undecodable: their first cells are at 0.24 and 0.44 V, under the decoder's 0.8 V threshold [M1, raw] | `c042`, `c042`, `4042` | idle; nothing was plugged |
+| `2026-12-06_212132` | 500 | `9100` after a weak but complete filler that the set answered normally | `4143` | line 11 going off hook |
 
-Every answered control word with bit 15 drew status bit 14. Status bit 15 came only
-after an unreadable control frame and in a first reply after plug-in. Control bit 14
-came once, after two status words with bit 15.
+| Question | For | Against | Tag |
+|---|---|---|---|
+| Does every answered control word with bit 15 draw status bit 14? | 7 | 0 | [M] |
+| Does status bit 15 (always with bit 14) answer only a control frame damaged on the wire, and every such frame? | 3 | 0 | [M] 2 captures |
+| Does control bit 14 follow a reply with status bit 15? | 2 | 1 (`0xC043` at plug-in was followed by `8100`) | [M1] |
+| Is a flagged control word the previous address and value again, with the current phase bit? | 7, and all five runs | 0 | [M] |
 
-To verify: the census A-4b, then H-3. No control experiment exists. From O-39, O-48.
+- Stays [I]: the meaning of the bits, and that this is the patent's scheme. No control
+  experiment exists: nothing has driven the line, withheld a frame or corrupted one.
+- Against "no valid reply" as written: in 5 of 5 places the reply before the first
+  flagged control word is valid at the tap [M]. What the five share is that the control
+  unit's own frame just before was weak on pin 1 (0.70 to 1.08 V in the weakest cell) [M].
+  Why that leads to bit 15 is [?]; a series fault on pin 1 between control unit and tap
+  would explain it [I] (B-42).
+- The 21 "damaged control frames" of the decoded files are no counter-evidence: they
+  are complete frames at reduced pin 1 level, answered normally (A-17).
+
+To verify: B-42 (passive), then H-3. From O-39, O-48.
 
 ## 2. Needs the bench as it is (B)
 
@@ -99,7 +119,7 @@ To verify: the census A-4b, then H-3. No control experiment exists. From O-39, O
 |---|---|---|---|
 | B-1 | Standard Features personality: the 410 without the cartridge | D-9, then captures of intercom, ring and lamps | O-1, T23 |
 | B-2 | Brief power cut with the 10-button set attached ("peculiar ringing" [D]) | D-15, then data pair and microphone during a short cut | O-2, T24 |
-| B-3 | Conference after Transfer; why the 3 -> 8 step of a held conference waits 0.85 to 2.0 s | one capture; more runs against phase bit and scan position (A-3) | O-3, T9 |
+| B-3 | Conference after Transfer. (The wait before the 3 -> 8 step of a held conference is answered: the lamp scan delivers it, `BEHAVIOUR.md` R10) | one capture | O-3, T9 |
 | B-4 | Administration refusals other than "line in use" (code D6) | captures of refused steps that need no `*99` | O-4, T15 |
 | B-5 | Does the self-test at T need the link? | hold T with pins 1-2 open at the breadboard; changes wiring, ask Chris | O-5, T18 |
 | B-6 | Off hook just before a transfer ring arrives | one capture | O-6, T19 |
@@ -121,9 +141,9 @@ To verify: the census A-4b, then H-3. No control experiment exists. From O-39, O
 | B-22 | Electrical loose ends: resistances 3-4, 3-7, 4-7; pin 6 to mains earth; tap cords straight or reversed; breadboard rows; set supply current; the patent's 300 ohm against the unstable 1-2 reading | meter. Supply current needs a written hookup and Chris's agreement | O-32 |
 | B-23 | Empty selection list: marker moved to Intercom after the next call (18:51) or at once (20:29) | repeat, note whether a call was up | O-17, T13 |
 | B-24 | Line selection entry ended after one line was pressed three times | repeat with a deliberate double press | O-18 |
-| B-25 | Transfer Return: 3 s spread at one count; 26 s once; does the first ring wait for the ring cadence? | several runs at one count in one capture; A-3 | O-19, T11 |
-| B-26 | Hold reminder: timed from Hold or from hang-up; why it repeats every 62.8 s | runs with different Hold-to-hang-up gaps | O-20, T10 |
-| B-27 | Power-up: the log's 3.7 s to the first lamp words (`2026-12-05_002832`) reads 6.45 s in the file (re-read 2026-12-07), like the 6.6 to 6.8 s of the two later captures; where 3.7 s came from is unexplained. Purpose of the 0x9000 words; the 1.66 s pause seen once | `PROTOCOL.md`, "Port life cycle"; one more power-up with a stopwatch | O-22, X-10 |
+| B-25 | Transfer Return: 12.7 to 18.4 s at count 3. It is a timer (it repeats within one capture [M1]), not on the 1.025 s tick, not a whole number of ring periods, not timed from the hang-up; the spread between captures is unexplained. (The "26 s once" is withdrawn: `BEHAVIOUR-SEQUENCES.md` C.6) | several runs at one count in one capture; A-16 | O-19, T11 |
+| B-26 | Hold reminder: what times it, and why it repeats every 62.8 s. Not the hang-up [M1], not the 1.025 s tick, no multiple of a known period; each first reminder is shorter than the repeat (`BEHAVIOUR-SEQUENCES.md` C.3) | two holds started at different moments in one capture; A-16 | O-20, T10 |
+| B-27 | Power-up: the log's 3.7 s to the first lamp words (`2026-12-05_002832`) reads 6.45 s in the file (re-read 2026-12-07), like the 6.6 to 6.8 s of the two later captures; where 3.7 s came from is unexplained. The 0x9000 words are the unanswered 0x1000 again with bit 15, like every other flagged run (A-2 census) [M]. The 1.66 s pause seen once | `PROTOCOL.md`, "Port life cycle"; one more power-up with a stopwatch | O-22, X-10 |
 | B-28 | Unplug: ten flagged polls decoded (`2026-12-05_134154`, poll slots lost in the transient) or twelve (`2026-12-06_190225`, twice). Both are measured | one clean unplug per set model | X-9 |
 | B-29 | `8A=1` for one second while leaving administration (`2026-12-06_011212`) | repeat | O-23 |
 | B-30 | Who heard "BEEP.... BEEEP" in T4; why one 97 word sounded "short long, gap, short long" on 2026-12-05 | ask Chris once | O-24 |
@@ -138,6 +158,7 @@ To verify: the census A-4b, then H-3. No control experiment exists. From O-39, O
 | B-39 | Line 10's busy lamp on line 11 moved 86, 8A, 86; the marker on Line C at 19:05 | re-read the captures near 17:08 and 19:15 for a power-up or programming keys | O-15 |
 | B-40 | Did `#24` redial in `2026-12-06_154242`? `SCENARIOS.md` row D11 has no capture | ask Chris; one capture | captures audit |
 | B-41 | No level has been compared across microphone files | one take with every alert and fixed controls | log 22:23 |
+| B-42 | Why the control unit's pin 1 level sags for single frames (weakest cell under 1.1 V in 1,383 of 359,625 answered frames, in clusters), and whether its receiver misses the reply at that moment (A-2) | passive, no driving, needs Chris: one capture while the tap cord on the control-unit side is moved or reseated, one with the probes on the other side of that cord. If flags and weak frames follow the cord, the series-fault explanation holds | census 3.6, 5 |
 
 ## 3. Needs driving the line, or hardware not on the bench (H)
 
@@ -148,7 +169,7 @@ hookup, itself to be agreed) and H-8 to H-10 (documents, purchases).
 |---|---|---|---|
 | H-1 | Recall flash length, ring detection, loop-current cut on the outside-line side | scope on a line jack; ringing voltage exceeds the AD3 range, so a divider and a written hookup | O-37, T7 |
 | H-2 | Link tolerances: reply-delay window, poll period, levels and common mode, who supplies the idle bias | a device that drives the pair | O-38 |
-| H-3 | Meaning of bits 14 and 15 (A-2); behaviour on a CRC error | corrupt or withhold single frames | O-39 |
+| H-3 | Meaning of bits 14 and 15 (A-2); behaviour on a CRC error | corrupt or withhold single frames; the census (section 5) states what A-2 predicts for each | O-39 |
 | H-4 | Hook-switch threshold between 50 and 200 ms; shortest key press the 410 accepts | a fake set | O-40, T19 |
 | H-5 | Sweep a set: lamp values 9, B, C, E and 7; every alert code (A-1); addresses 00-7F, B0-FF, 19, 18, 80 / 90 / A0 | a home-made control unit on one set (PLAN phase 6); the AD3-outputs variant falls under the same rule | O-13, O-41 |
 | H-6 | The driver design on paper: powering a set without the 410, levels, test ladder | this is the written plan D-2 needs; input in `DESIGN.md` | O-42 |
@@ -158,6 +179,7 @@ hookup, itself to be agreed) and H-8 to H-10 (documents, purchases).
 | H-10 | A better microphone (the Blue Yeti did not enumerate); online recordings (none found) | D-13 | O-46 |
 | H-11 | Does anything beyond bit 0 of the idle code tell the 410 the set model? | a fake set with other idle codes | O-14 |
 | H-12 | What a set needs from a control unit to work at all | first rung of driving a set | log, hardware options |
+| H-13 | Is the 1.025 s alert tick one clock for the whole control unit or one per station? One tap cannot tell | two stations tapped at once (the second tap is in H-9) | timing study 1.4 |
 
 ## 4. Analysis of what is in the folder (A)
 
@@ -165,9 +187,7 @@ A-1 and A-2 are in section 1.
 
 | Id | Open | From |
 |---|---|---|
-| A-3 | Timing study over all captures: alert word against lamp word; one 5.125 s grid across calls?; transfer-return, hold-reminder and conference-hold delays; reminder repeat after Speaker in P (3.2 s or 5.125 s) | O-21, O-47 |
-| A-4 | Is every alert word preceded by 0x0000 one poll earlier? The lone 0x0000 5.1 s after 0A | O-50 |
-| A-4b | Flag-bit census for A-2: every frame with bit 14 or 15, three polls each side, "stray burst" lines included | O-48 |
+| A-3 | Left by the timing study (`notes/analysis-2026-12-07/A-3_timing-study.md`): what makes the 1.025 s tick slip late (program load is [I]); whether the slips at ring codes C3, E3, 03, 23 are more than chance; the cause of 58 lone 0x0000 words; which other lamp changes are left to the scan as the conference hold is. The two timers are B-25, B-26, A-16; the tick's scope is H-13 | O-21, O-47 |
 | A-5 | Replay every capture through the simulator; proof-read every `SCENARIOS.md` row against its capture | O-51 |
 | A-6 | Rebuild clean set sounds from the recordings; test the patent's generator model (15 kHz clock, 20 Hz modulation) | O-52 |
 | A-7 | The 3906.25 Hz divider idea for the 410's tones (divide by 11, 9, 8, 6) [I]; one DTMF generator per line circuit [I] | O-53 |
@@ -177,6 +197,9 @@ A-1 and A-2 are in section 1.
 | A-11 | Second-hand claims kept [?]: adjunct port on an outside line or as modem dial-in; tone on an adapter phone during the set's call; Basic / Join switch | O-58 |
 | A-12 | ~~Tool faults that can mislead (`dtmf_bursts.py`, `timeline.py`, decoder artefacts)~~ fixed 2026-12-07; what remains (bad defaults `--ch 1`, `--range 5`; clock offset not stored) is in `tools/README.md` | captures audit 3 |
 | A-13 | "A new address 01 also appeared" in `2026-12-04_235323` is not supported by the file; alert 01 itself is solid | captures audit 1.3.3 |
+| A-16 | Hypothesis [I], untested: hold reminder and Transfer Return are counted on a second, free-running, slower beat of about 4.19 s (15 beats = 62.8 s; a "slow second" of 1.047 s), which would explain why every first reminder is 0.2 to 4.0 s shorter than the repeat. Weak support only (timing study 4.2). Test: B-25, B-26 | timing study 4.2 |
+| A-17 | The decoder's 0.8 V threshold hides weak but valid control frames: 17 answered frames in 11 captures have a cell under it and are printed as bit strings or "stray bursts", two flagged words among them. At 0.3 V all but two answered control frames in the collection decode. Decide: change the default of `tools/decode_atl.py`, and re-decode or not (the stored `.txt` files are evidence and were not touched) | census 3.5, 5 |
+| A-18 | Sets with idle code 0x43 (display sets) reply 115 us after the control frame, instead of the 80 to 105 us of every unflagged reply, when they set bit 14 alone (3 of 3, three captures [M]); the 10-button set did not (90 and 92.5 us [M1]). Why is open; a driven line could ask (H-2, H-3) | census 3.6 |
 
 ## 5. Decisions for Chris (D)
 
@@ -228,3 +251,5 @@ Decided rows stay so nobody reopens them by accident.
 | ~~C-17~~ | ~~Handoff leads: System 25 section, link patent, check algorithm, pinout~~ | 2026-12-04 | `SOURCES.md`, handoff status |
 | ~~A-14~~ | ~~`BEHAVIOUR-SEQUENCES.md` still prose by section~~ | 2026-12-07 01:10 | rewritten as tables, one row per case; section 0 keeps only the measurements behind R1 to R11; section numbers unchanged. Old text: `backups/2026-12-07_0058_...tar.gz` |
 | ~~A-15~~ | ~~Compress the 5.7 GB of raw `.csv` captures in place~~ | 2026-12-07 01:10 | agreed by Chris; 124 files to `.csv.zst`, 5.74 GB to 0.79 GB, each verified byte for byte; `captures/INDEX.md`, "The raw sample files" |
+| ~~A-4~~ | ~~Is every alert word preceded by 0x0000 one poll earlier? The lone 0x0000 5.1 s after 0A~~ | 2026-12-07 | yes, 368 of 368; the lone 0x0000 is a ring tick with the alert left out, the same after 8B and 93, and lone zeros are common; `PROTOCOL.md` 4.4; `notes/analysis-2026-12-07/A-3_timing-study.md` section 7. Rest (58 unexplained) is A-3 |
+| ~~A-4b~~ | ~~Flag-bit census for A-2: every frame with bit 14 or 15, three polls each side, "stray burst" lines included~~ | 2026-12-07 | done; `notes/analysis-2026-12-07/A-4b_flag-bit-census.md`; result in A-2; rest is B-42, A-17, A-18 |

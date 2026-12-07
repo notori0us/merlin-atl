@@ -62,10 +62,10 @@ NRZ, one level per bit cell.
 | Driven levels | control unit 3.05 / 1.6 V (3.2 / 1.45 V into an empty jack); set 3.15 / 1.55 V [M1] | 3.1 / 1.7 V: current source and sink per wire, clamped through two diodes to a 2.4 V rail; about 22 mA in a transition |
 | Bit time | 25 us (40 kb/s) [M] | 40 kb/s |
 | Frame | 24 bits, 600-603 us [M] | 0.6 ms |
-| Gap before the reply | about 90 us [M1] | 75 us (three bit times) |
+| Gap before the reply | 80 to 105 us in every unflagged reply [M]; 115 to 170 us in five of the seven replies with a top bit (3.4) | 75 us (three bit times) |
 | Poll period | 25.00 ms [M] | about 25.3 ms |
 | Back to idle after a frame | about 50 us [M1] | - |
-| Receiver | not measured [?] | logic beyond +/-1.2 V differential, quiescent within +/-0.5 V |
+| Receiver | control unit: not measured [?]. Set: control frames whose weakest bit cell was 0.65 to 0.79 V were answered normally (15 frames); two whose first cells were at 0.24 and 0.44 V drew status bits 15 and 14 [M1 for that lower bound; census, 3.4] | logic beyond +/-1.2 V differential, quiescent within +/-0.5 V |
 | Termination | unpowered 1-2 reads an unstable 400-734 ohm [M] | 300 ohm at each end |
 
 Plugging or unplugging a set spikes the pair for an instant (-7.7 V and +4.9 V seen)
@@ -144,12 +144,20 @@ oddity [M1]: in `2026-12-06_204825` the pause was 1.66 s and the second word was
 ### 3.4 Top bits
 
 - **Control bit 15** = "my last poll was not answered" [I from M]: the runs above.
-- Outside those runs, five control words in four captures carry bit 15 with a valid
-  CRC [M]: 0x8A80 and 0xD920 (also bit 14), which repeat the command just sent (`A8=0`,
-  `92=0`), 0x9100 twice and 0x8100. Each drew a status word with bit 14 set (0x4043,
-  0x4042, 0x4143), five of five. Status 0xC042 / 0xC043 appeared after undecodable
-  control frames and at plug-in (`2026-12-06_023736`, `140832`, `173954`, `212132`).
-  Hypothesis only [I]: retransmission flags of the link patent; see `OPEN.md`.
+  A flagged word is the previous address and value again with the current phase bit;
+  the scan then catches up by leaving out fillers [M].
+- Outside those runs, seven answered control words in four captures carry bit 15 with a
+  valid CRC [M, raw-checked]: 0x8100, 0x8A80, 0x9100 twice, 0x9920, and 0xD920 twice
+  (also bit 14). Each drew a status word with bit 14 (0x4043, 0x4042, 0x4143 or, with
+  bit 15 too, 0xC042), seven of seven.
+- Status bits 15 and 14 together (0xC043 once, `2026-12-06_023736`; 0xC042 twice,
+  `2026-12-06_173954`) answered the only three control frames that were damaged on the
+  wire, 50 to 75 us late in `173954` [M]. Control bit 14 followed 0xC042 both times,
+  not 0xC043 [M1]. Never seen: control bit 14 alone, status bit 15 alone [M].
+- Before each first flagged word the control unit's own frame was weak on pin 1, and
+  the set's reply to it was valid at the tap (5 of 5) [M]; why that leads to bit 15 is
+  [?]. The meaning of all this is a hypothesis [I]: retransmission flags of the link
+  patent, `OPEN.md` A-2. Census: `notes/analysis-2026-12-07/A-4b_flag-bit-census.md`.
 - Control bit 13 and status bits 13, 12 and 9 have never been set [M].
 
 ## 4. Control word (control unit to set)
@@ -255,17 +263,22 @@ switch inside the set [I]. Lamp 8E follows it: 0 with 5, 1 otherwise.
 **Rules** [M unless tagged]:
 
 1. One word, one sound figure, starting within one poll. The set never repeats by
-   itself; the control unit resends the word (nominally every 5.125 s = 205 polls,
-   5.05-5.2 s seen). Exception: 05 and 01 are a steady tone until the next 0x0000.
-2. Every alert word is preceded one poll earlier by 0x0000 (368 of 368).
-3. The type picks the figure; bit 2 of the type picks the level. Bit 2 set = full
+   itself; the control unit resends the word. Exception: 05 and 01 are a steady tone
+   until the next 0x0000.
+2. Timing: the control unit keeps a free-running tick of 41 polls (1.025 s). A ringing
+   alert goes out on a tick: the first of a run on the next tick, the repeats on every
+   fifth tick after it (5.125 s = 205 polls). The tick slips late by 1 to 3 polls now
+   and then and never back, so gaps of 5.05 to 5.2 s occur (mean 5.134 s). Measurements:
+   `notes/analysis-2026-12-07/A-3_timing-study.md`.
+3. Every alert word is preceded one poll earlier by 0x0000 (368 of 368).
+4. The type picks the figure; bit 2 of the type picks the level. Bit 2 set = full
    level, used when the set is idle; bit 2 clear = the same figure 9-13 dB quieter,
    used when the set is off hook or its speaker is busy. Pairs: 8F / 8B, 97 / 93,
    96 / 92, 0E / 0A, 05 / 01. The reminder 03 exists only in the quiet form.
-4. Ring types (03, 0F, 17) carry the station's personalized ring in PPP; the control
+5. Ring types (03, 0F, 17) carry the station's personalized ring in PPP; the control
    unit stores the choice, the set stores nothing. Beeps carry PPP 0. D6 and BE have
    fixed PPP values (D6 did not follow a changed ring choice).
-5. What the figures are: `SOUNDS.md` section 1. Hypothesis only [I]: the code is the
+6. What the figures are: `SOUNDS.md` section 1. Hypothesis only [I]: the code is the
    ring data word of US 4,477,697 bit for bit; see `OPEN.md`.
 
 | Code (ring 4) | Type | Sent | Used for | Sound | Tag |
@@ -280,14 +293,18 @@ switch inside the set [I]. Lamp 8E follows it: 0 with 5, 1 otherwise.
 | D6 | 16, PPP 6 | once per refused key | administration refusal | "single, low-pitched ring" [D], not recorded | [M] code |
 | BE | 1E, PPP 5 | once | System Reset confirmation | two beeps (Chris), not recorded | [M1] |
 | 0E | 0E | every 5.125 s | intercom call to a set with Voice Announcement Disable | 0.6 s beep | [M] |
-| 0A | 0A | once; a lone 0x0000 follows 5.1 s later | intercom call that cannot be announced to a busy set | the same, quiet | [M] |
+| 0A | 0A | once | intercom call that cannot be announced to a busy set | the same, quiet | [M] |
 | 05 | 05 | once; 0x0000 when the sender lets go | Manual Signaling to a set that is on hook | beep as long as the key is held | [M] |
 | 01 | 01 | as 05 | the same, set off hook or on the speaker | the same, quiet | [M] |
-| 00 | - | before each alert; in each scan; at power-on | stop / no alert | - | [M] |
+| 00 | - | before each alert; in each scan; at power-on and attach; alone (below) | stop / no alert | - | [M] |
 
 - A Speaker press in program mode does not restart the reminder's 5.125 s grid [M].
-- Whether the hold reminder is timed from Hold or from the hang-up is open. Delays
-  after Hold [M]: 60.1 s (`2026-12-05_235934`), 62.05 s (`2026-12-06_183326`), 62.60 s
+- A lone 0x0000 (no alert after it, not the scan's own) is sent on the first tick
+  after the set goes off hook, and one ring period after a once-only 8B, 93 or 0A,
+  where the repeat would have been; off the tick, it opens the lamp words of an
+  arriving or returning transfer or an intercom ring, and ends a signal beep [M].
+- The hold reminder is not on the tick and is not timed from the hang-up; what times
+  it is open (`OPEN.md` B-26). Delays after Hold [M]: 60.1 s (`2026-12-05_235934`), 62.05 s (`2026-12-06_183326`), 62.60 s
   (`2026-12-06_225745`), and 58.82 s for code 92 (`2026-12-06_224935`).
 - Three set sounds have no alert word: the key click, the self-test ring at T, and
   the announce beep (audio from the control unit on pins 7-8).

@@ -105,3 +105,59 @@ capture files could be compressed in place ... let's clean that up".
   which are in R10 and, as measured, in E.2 and C.3. No fact or tag was changed on
   purpose; the rewrite was not proof-read against the captures (that is A-5).
 - New: D-20 (the sagitta snapshot predates both changes).
+
+### 2026-12-07 02:00 offline analyses A-4b and A-3 (not bench work) [as tagged]
+
+Two analysis agents worked from the decoded captures, with checks against the raw
+samples; nothing was recorded, driven or re-decoded. Reports:
+`notes/analysis-2026-12-07/A-4b_flag-bit-census.md` and
+`notes/analysis-2026-12-07/A-3_timing-study.md` (the second also answers A-4). The main
+session spot-checked two results: the hidden frames 0x9920 / 0xD920 at 33398 to 33423 ms
+in `2026-12-06_173954` with `tools/raw_window.py`, and the tick residuals of the ten
+`2026-12-06_19*` captures with `tools/alert_grid.py --summary`.
+Flag-bit census:
+- Outside the power-up and unplug runs, bits 15 / 14 occur in 4 captures, 8 exchanges,
+  all on the wire with valid check bytes. [M, raw-checked]
+- The "two undecodable frames" of `2026-12-06_173954` lines 1339 and 1340 are 0x9920
+  and 0xD920, complete frames whose first cells (0.24 and 0.44 V) are under the
+  decoder's 0.8 V threshold. So seven answered control words carry bit 15, not five,
+  and control bit 14 occurs twice, not once. [M1, raw]
+- Every answered control word with bit 15 drew status bit 14: 7 of 7. [M] Status bit 15
+  (always with bit 14) answered the only three control frames damaged on the wire: 3 of
+  3. [M] Control bit 14 followed a reply with status bit 15 in 2 of 3. [M1] A flagged
+  word repeats the previous address and value with the current phase bit. [M]
+- "First reply after plug-in" is not a class of its own: one first reply in seven is
+  flagged, and it answers a damaged frame. [M]
+- The 21 "damaged control frames" of the decoded files are complete frames sent weak on
+  pin 1 (the two hidden flagged words among them); the sets answered them normally down
+  to a 0.65 V cell. A decoder-threshold artefact, not corruption. [M]
+- Before each first flagged word the control unit's own frame was weak on pin 1 and the
+  reply to it was valid at the tap, 5 of 5. [M] Why that leads to bit 15: [?]. A series
+  fault on pin 1 between control unit and tap would explain it. [I]
+- The meaning of the bits (A-2) stays [I]: no control experiment exists.
+Timing study:
+- Ringing alerts and most lone 0x0000 words sit on a free-running tick of 41 polls
+  (1.025 s). A ring is every fifth tick counted from the first alert of its run; there
+  is no free-running 5.125 s grid. [M] One clock or one per station: [?] (one tap).
+- The first alert of a run waits for the next tick: -0.025 to +1.000 s after the lamp
+  word. [M] This corrects "not tied to its lamp word, cause unknown" and the 0.97 s.
+- The tick slips late by 1 to 3 polls, never back (mean ring period 5.134 s); gaps of
+  5.050 to 5.100 s are the first gap of a run. [M] Cause of the slips: [I].
+- All 368 alert words follow a 0x0000 (recount). Lone 0x0000 words are common: at the
+  first tick after going off hook, one ring period after a once-only 8B, 93 or 0A,
+  before the lamp words of a transfer or intercom ring, at the end of a signal beep; 58
+  unexplained. [M] This corrects "a lone 0x0000 after 0A" as something special.
+- Hold of a conference: the second step (`85=8`, `83=8`) is delivered by the lamp scan;
+  the wait is the scan position at the Hold key plus 8 to 10 polls. [M]
+- Hold reminder and Transfer Return are not on the tick and no multiple of a known
+  period; the reminder is not timed from the hang-up [M1]; every first reminder is
+  shorter than the repeat [M]. A slower second beat of about 4.19 s is a hypothesis. [I]
+- The "about 26 s" return trace in `2026-12-06_002638` is withdrawn: the two long gaps
+  are ordinary slips. [I]
+- A Speaker press in program mode leaves the tick alone, 17 of 17. [M]
+Documents changed: `OPEN.md` (A-2 rewritten; A-4, A-4b closed; A-3 narrowed; B-3, B-25,
+B-26, B-27, H-3 updated; new B-42, H-13, A-16, A-17, A-18), `PROTOCOL.md` (2.1, 3.4,
+4.4), `BEHAVIOUR.md` (R6, R10, R11, sections 4 and 5), `BEHAVIOUR-SEQUENCES.md` (0.5,
+0.7, B.5, C.3, C.5, C.6, C.9, C.12, D.3, F.1, F.3, M), `SCENARIOS.md` (B6, C27, N7, T9,
+T11), `captures/INDEX.md` (four flags cells), `tools/README.md` (three new tools, the
+weak-frame artefact), `PLAN.md`. No capture file, decoder or stored `.txt` was changed.

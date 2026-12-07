@@ -49,7 +49,8 @@ lines on a house PBX gateway.
   followed by "Chris" means the observation is his eyes or ears, not the wire.
 - **Evidence.** Captures are cited by their timestamp id (for example `2026-12-06_183326`),
   which `captures/INDEX.md` resolves to a file. "notes 2026-12-06 18:33" is the dated
-  heading in the lab log, which `notes/INDEX.md` resolves.
+  heading in the lab log, which `notes/INDEX.md` resolves. "Timing study" is the offline
+  analysis `notes/analysis-2026-12-07/A-3_timing-study.md`.
 
 ## Contents
 
@@ -139,8 +140,14 @@ The code table and the bit fields are in `PROTOCOL.md`; the sounds are in `SOUND
 
 | Statement of R6 | Measurement behind it | Tag | Evidence |
 |---|---|---|---|
-| Every alert word is preceded, one poll (25 ms) earlier, by 0x0000 | seen for BE, 0E, 0A, 96, 97, 05, 8F, 8B, 92, and checked for 83 and D6 in the decoded captures | [M] | stated as a rule in notes 2026-12-06 22:49 |
-| One word gives one figure; the control unit repeats it | sent again every 5.125 s (205 polls; gaps of 5.100 to 5.199 s occur) for as long as the condition lasts. Nothing is sent to stop a ring: the words simply cease | [M] | `2026-12-06_224021` |
+| Every alert word is preceded, one poll (25 ms) earlier, by 0x0000 | 368 of 368 alert words (22 codes) in the 124 decoded captures | [M] | stated as a rule in notes 2026-12-06 22:49; recount: timing study, section 7.1 |
+| One word gives one figure; the control unit repeats it | sent again every 5.125 s (205 polls) for as long as the condition lasts. Nothing is sent to stop a ring: the words simply cease | [M] | `2026-12-06_224021` |
+| All ringing alerts of a capture sit on one tick of 41 polls (1.025 s) | residual against the previous tick observation of the capture inside -2 to +3 polls: ringing alerts 222 of 245, lone zeros 151 of 181; control group, alerts caused by a key at that instant: 3 of 39 (chance 15 %). Alerts of different kinds and separate calls share the phase. One tap, so one clock or one per station is not known [?] | [M] | timing study, section 2.1; for example `2026-12-06_172359`, `2026-12-06_230454` |
+| A ring is every fifth tick, counted from the first alert of its run | no free-running 5.125 s grid: of 68 run starts 8 fell on a multiple of five ticks after the previous run. A ring or reminder that begins while another alert's count is running continues that count (0E then 83 in `2026-12-06_224021`; 2F then 37 in `2026-12-06_234457`; 93 then 97 in `2026-12-06_191715`) | [M]; the carry-over [M1] each | timing study, section 2.2 |
+| The first alert of a run waits for the next tick | lamp word to alert word: outside ring -0.025 to +1.000 s (54 run starts), transfer ring -0.025 to +0.975 s (20), intercom ring 0E +0.675 to +0.975 s (3), 8B / 93 / 0A +0.125 to +0.925 s (11), program reminder -0.125 to +0.900 s after the first line-lamp word (55). Negative: the tick fell while the lamp words were going out and the alert precedes its lamp word | [M] | timing study, section 3 |
+| Repeat gaps: 202 to 208 polls (5.050 to 5.200 s) in 158 gaps | short gaps are the first gap of a run (22 of 23): the first alert goes out 1 to 3 polls after its tick because lamp words go first. Long gaps are the tick slipping late by 1 to 3 polls; it never returns. Mean tick 41.07 polls, mean ring period 5.134 s; slips are twice as frequent while keys or the hook switch are worked at the tapped set. No link to the phase bit or the scan position | [M]; cause (a busy control unit) [I] | timing study, sections 2.3, 2.4 |
+| Lone 0x0000 on the tick (no alert follows; not the scan's own) | at the first tick after the set goes off hook, ringing or not (153 of 173 lifts, 5 to 45 polls later); one ring period after a once-only 8B, 93 or 0A, where the repeat would have been; 58 others, most on the tick, cause unknown [?] | [M] | timing study, sections 7.2, 7.3 |
+| Lone 0x0000 off the tick | before the lamp words of an arriving transfer, a returning transfer or an intercom ring (21; the alert then follows on the next tick with its own 0x0000); on release of a signalling key (20) | [M] | timing study, section 7.3 |
 | The signal-beep codes 05 and 01 are different | the tone lasts until the next 0x0000 word, which the control unit sends when the signalling key is released | [M] | D.7 |
 | Full and subdued forms | bit 2 of the type is cleared for a set that is off hook or whose speaker is carrying a voice announcement: 8F / 8B, 97 / 93, 96 / 92, 0E / 0A, 05 / 01. The subdued ring forms 8B, 93 and 0A were each sent once where the full form would have repeated | [M] for the five pairs; the reading of bit 2 is [I] | B.9, C.7, C.3, D.3, D.7 |
 | Ring-type alerts carry the called station's personalized ring in the top three bits | captured for the reminder (03 to E3), the outside ring (8F with ring 4, 2F with ring 1) and the transfer ring (97, 37). The intercom beep (0E, 0A), the signal beep (05, 01), the refusal ring D6 and the confirmation BE do not follow it | [M] | `2026-12-06_233356`, `2026-12-06_234331`, `2026-12-06_012437` |
@@ -156,7 +163,7 @@ Where each alert is used:
 | 96 (type 16) | hold reminder to a set that is on hook; Line Request notice that the line is free; reminder to the sender when Transfer Return is off | reminder about every 62.8 s; the others once | C.3, B.10, C.6 |
 | 92 | hold reminder to a set that is off hook | once seen | C.3 |
 | 0E | intercom call to an idle set with Voice Announcement Disable | every 5.125 s | D.3 |
-| 0A | the same call when the set is off hook or its speaker is busy | once, with a lone 0x0000 5.1 s later | D.3, D.4 |
+| 0A | the same call when the set is off hook or its speaker is busy | once | D.3, D.4 |
 | 05 / 01 | Manual Signaling beep, set on hook / off hook | lasts while the key is held | D.7 |
 | 83 (type 03) | program-mode reminder | every 5.125 s | F.1 |
 | D6 | administration refusal (line in use) | once per refused press | G.3 |
@@ -185,8 +192,7 @@ section holds the runs behind each one.
 
 | Timer | Section |
 |---|---|
-| Repeat of ringing alerts (8F, 97, 0E, 83) | 0.5 |
-| First ring after the line lamp | B.5 |
+| The 1.025 s tick; repeat of ringing alerts (8F, 97, 0E, 83); first alert after the lamp word | 0.5 |
 | Delayed Ring | B.6 |
 | Hold reminder, first and repeat | C.3 |
 | Transfer Return, count 1 / 3 / 5; reminder to the sender when it is off | C.6 |
@@ -309,10 +315,10 @@ An outgoing call is therefore the same lamp sequence as answering: 2 -> 3 and ba
 | Lamp, the line is the set's selected line | 2 -> 6 | [M] | `2026-12-05_232746`, `2026-12-06_191715` |
 | Lamp, another line, the selected line idle | that lamp 4, the old selected-line lamp 0, then that lamp 6: the marker moves to the ringing line (`85=4`, `83=0`, `85=6`) | [M] | the same |
 | Ring | the word 0x0000, then the outside-ring alert (type 0F with the station's ring choice: 8F for ring 4, 2F for ring 1), repeated every 5.125 s until the call is answered somewhere or the caller gives up. Nothing else is sent: no audio-control change, nothing for the display | [M] | `2026-12-05_235934`, `2026-12-06_233356` |
-| First ring against the lamp word | not tied to it: from 25 ms *before* the lamp word to 0.97 s after it (for example -0.025, +0.175, +0.30, +0.45, +0.60, +0.675, +0.83, +0.875, +0.97 s). The 2026-12-05 statement "25 ms later" came from one capture. A system-wide ring cadence that a new call has to wait for would give such a spread; that is untested | [M] for the spread, [?] for the cause | across the incoming-call captures |
+| First ring against the lamp word | it waits for the next 1.025 s tick (0.5): -0.025 to +1.000 s (the longest in `2026-12-06_181937`). The 2026-12-05 statement "25 ms later" came from one capture | [M] | 54 run starts; timing study, section 3 |
 | Caller gives up | line lamp 0 and the marker returns to its idle place (`83=0`, `85=0`, `83=2`) | [M] | `2026-12-05_234909` |
 | A second line rings while the first still rings (set on hook) | the second lamp shows 4, no extra alert is sent, one alert stream serves both. When the first is answered at another station the marker moves to the other ringing line (`85=6`) | [M1] | `2026-12-06_194818` |
-| Answer | lift (6 -> 3) or Speaker key (B.4). The alerts simply stop. A lift answers a ringing line even when the station's selection list is empty (B.16) | [M] | - |
+| Answer | lift (6 -> 3) or Speaker key (B.4). The alerts simply stop; after a lift a lone 0x0000 goes out on the next tick (0.5). A lift answers a ringing line even when the station's selection list is empty (B.16) | [M] | - |
 
 Sounds: `SOUNDS.md`, alert 8F (and the personalized forms).
 
@@ -465,11 +471,17 @@ nothing else is sent in between. [M]
 | `2026-12-06_224935` | off hook (never hung up) | 58.82 s | - | 92 | call retrieved 14 s later |
 | `2026-12-06_225745` | on hook | 62.60 s | 61.65 s | 96 | capture ended |
 
-Neither the Hold key nor the hang-up gives a constant delay, so what starts the timer is
-not settled [?]; an emulator that sends the first reminder about 60 s after Hold and then
-one every 62.8 s is inside the measured range. The manuals say "rings periodically" and
-"every minute" [D]. Sounds: `SOUNDS.md`, alerts 96 and 92. The same alert 96 goes to the
-sender of a transfer when Transfer Return is off (C.6).
+| Finding (timing study, section 4.2) | Tag |
+|---|---|
+| The timer does not start at the hang-up: the 92 of `2026-12-06_224935` came with the handset off the cradle throughout. From the Hold key the three on-hook cases still spread over 2.4 s | [M1] |
+| Reminders are not on the 1.025 s tick (phases 37, 9, 20 in `2026-12-06_183326`), and the repeat (2514 and 2512 polls) is no multiple of the tick, the ring period, the lamp scan or the phase-bit period | [M] |
+| Every first reminder is shorter than the repeat, by 0.2 to 4.0 s | [M] |
+| What times it is open; a second, slower beat is a hypothesis (`OPEN.md` B-26, A-16) | [?], [I] |
+
+An emulator that sends the first reminder about 60 s after Hold and then one every 62.8 s
+is inside the measured range. The manuals say "rings periodically" and "every minute" [D].
+Sounds: `SOUNDS.md`, alerts 96 and 92. The same alert 96 goes to the sender of a transfer
+when Transfer Return is off (C.6).
 
 ### C.4 Automatic Hold Release
 
@@ -493,7 +505,7 @@ Guide p. 6; M, `2026-12-06_191715`, where both were done one after the other]
 | Sender | The target answers | the sender's lamp for that line goes to 1 | [M] | the same |
 | Sender | A second Transfer press while the call is parked | no word | [M] | the same |
 | Target | The sender presses Transfer | a set that has the line sees its lamp go 1 -> 5 (0.7 to 1.9 s before the rest) | [M] | `2026-12-06_153912`, `2026-12-06_002638`, `2026-12-06_191715` |
-| Target | The last digit is dialled | line lamp 4, the idle marker's lamp 0, line lamp 6 (the transferred call is now this set's selected, ringing line), and the transfer ring: 0x0000, alert 97, then 97 every 5.125 s. The first 97 came 0.1 to 0.65 s after the lamp words, and in two captures just before them | [M] | the same |
+| Target | The last digit is dialled | line lamp 4, the idle marker's lamp 0, line lamp 6 (the transferred call is now this set's selected, ringing line), and the transfer ring: 0x0000, alert 97, then 97 every 5.125 s. The first 97 waits for the next tick (0.5): -0.025 to +0.975 s after the lamp word | [M] | the same |
 | Target | Lifts the handset | answers: 6 -> 3 | [M] | the same |
 | Target | The sender takes the call back first | the target's lamp goes to 1 and the alerts stop | [M] | the same |
 | Target | Ring choice | type 17 carries the target's ring choice: 97 with ring 4, 37 with ring 1 | [M] | `2026-12-06_234331`, `2026-12-06_234457` |
@@ -507,10 +519,10 @@ value 3 [D]; section G.4) an unanswered transfer also rings back at the sender.
 
 | Case | Words and timing | Tag | Evidence |
 |---|---|---|---|
-| At the sender | the lamp has been at 8 since Transfer. On return: line lamp 4, the marker's lamp 0, line lamp 6, and alert 97 (0.1 to 0.6 s later), repeated every 5.125 s. It is the same code as the transfer ring. Lift: 6 -> 3 | [M] | the runs below |
-| At the target | nothing marks the return. Alert 97 goes on unchanged (seven in a row; the only trace was that two gaps were 5.199 and 5.150 s after five of 5.125 s). The call then rings at both sets, out of step with each other (Chris), and either can take it | [M] | `2026-12-06_002638` |
+| At the sender | the lamp has been at 8 since Transfer. On return: line lamp 4, the marker's lamp 0, line lamp 6, and alert 97 on the next tick (0.05 to 0.625 s later), repeated every 5.125 s. It is the same code as the transfer ring. Lift: 6 -> 3 | [M] | the runs below |
+| At the target | nothing marks the return. Alert 97 goes on unchanged (seven in a row; the two long gaps after five of 5.125 s, 208 and 206 polls, are ordinary slips of the tick (0.5), not a trace of the return). The call then rings at both sets, out of step with each other (Chris), and either can take it | [M] | `2026-12-06_002638` |
 | What the timer runs from | the last dialled digit, not the sender's hang-up. With count 1 the return came before the sender had hung up | [M] | `2026-12-06_173829` |
-| Transfer Return off (`*20`) | the call never returns; the target keeps ringing for as long as it is left. The sender gets alert 96 once, 61.1 s after the Transfer press (60.4 s after the last digit, 59.8 s after its hang-up), which is the hold reminder of C.3 applied to the parked call. The sender takes the call back with its line button (`83=1,3`) | [M1] for the word, [I] for the name | `2026-12-06_174738` |
+| Transfer Return off (`*20`) | the call never returns; the target keeps ringing for as long as it is left. The sender gets alert 96 once, 61.225 s after the first poll that shows the Transfer key (61.05 s after `83=8`; 60.4 s after the last digit, 59.8 s after its hang-up), 13 to 14 polls off the tick, which is the hold reminder of C.3 applied to the parked call. The sender takes the call back with its line button (`83=1,3`) | [M1] for the word, [I] for the name | `2026-12-06_174738` |
 
 The runs:
 
@@ -528,8 +540,9 @@ The runs:
 | Reading or caveat | Tag |
 |---|---|
 | About one 5.125 s ring period per count, and the number of rings heard at the target equals the count (3 and 5) | [M], Chris for the rings |
-| At count 3 the delay spreads over several seconds (12.7 to 18.4 s; the 18.4 s is read from the decoded capture for this document). A system ring cadence that the first ring has to wait for would give such a spread; untested | [?] |
-| In `2026-12-06_002638` (target's view, 2026-12-06 00:26) the timing shift that marks the return came about 26 s after the transfer arrived, which fits none of this and is unexplained | [?] |
+| At count 3 the delay spreads over several seconds (12.7 to 18.4 s; the 18.4 s is read from the decoded capture for this document). Not explained by the ring timing: the return is not on the sender's tick (one of seven on it) and is not a whole number of ticks or ring periods after the last digit, nor timed from the hang-up; only the alert 97 after it waits for the tick | [M] that it is not; the spread [?] |
+| Within one capture the delay repeats (15.70 and 15.55 s from the release of the last digit, `2026-12-06_172359`, one target ringing and one on Do Not Disturb): a timer, not a count of rings sent to the target. Hypothesis of a slower beat: `OPEN.md` A-16 | [M1], [I] |
+| Withdrawn: "in `2026-12-06_002638` the timing shift that marks the return came about 26 s after the transfer arrived". The two long gaps are ordinary slips (one of that size in 32 of 158 repeat gaps); nothing in that capture marks the return (timing study, section 4.1) | [I] |
 | Withdrawn in the log itself: "the return comes at count + 2 ring periods" (notes 2026-12-06 17:23, withdrawn 17:35) and "Do Not Disturb halves the return time" (17:15, corrected 17:30) | - |
 | The `*21` entered on 2026-12-06 01:12 did not take, because a station was selected at the time (G.4); the count was 3 all that afternoon | [M1] |
 
@@ -564,7 +577,7 @@ Sounds: `SOUNDS.md`, alerts 93 and 97, announce beep.
 
 | Case | Words |
 |---|---|
-| A second transfer arrives while the first still rings | the newer line takes the red marker (6) and the older drops to 4 (`85=4`, `83=4`, `85=6`). Alert 97 is sent again on each arrival, so the ring cadence restarts (1.07 s after the previous 97 in the capture) |
+| A second transfer arrives while the first still rings | the newer line takes the red marker (6) and the older drops to 4 (`85=4`, `83=4`, `85=6`). Alert 97 is sent again on each arrival, so the five-tick count restarts (1.07 s, one tick, after the previous 97 in the capture) |
 | Lift | answers the newer call |
 | That call is hung up | the older line becomes 6 and alert 97 starts again |
 | The older call returning to its own sender meanwhile | it did (Chris), with nothing on this set's wire to show it |
@@ -595,7 +608,7 @@ next.
 
 | Case | Words and timing |
 |---|---|
-| Hold with two lines in conference | `83=7`, `85=7`, `83=3`, `85=3`, `83=1` inside 175 ms, and after a wait `85=8`, `83=8`. The wait was 2.0 s, 1.15 s and 0.85 s in three presses; why it varies is not known [?]. Both parties are held |
+| Hold with two lines in conference | `83=7`, `85=7`, `83=3`, `85=3`, `83=1` inside 175 ms. Nothing more is sent at once: the lamp scan delivers `85=8`, `83=8` when it next reaches those lamps (in scan order between `87=0` and `81=0`, two polls apart). Hold key to `85=8`: 2.175, 1.450 and 1.150 s (1.875, 1.150 and 0.850 s after `83=1`) = the scan's distance from lamp 85 at the key plus 8 to 10 polls; about 0.2 to 2.4 s is possible. Unrelated to the phase bit and the tick (timing study, section 5). Both parties are held |
 | One line button | brings the whole conference back: `85=1`, `83=1`, `83=3`, `85=3` |
 | The holder hangs up | both legs stay at 8 and the marker moves to the first idle line (`87=2`) |
 | The far end of one leg ends its call | that leg clears by itself (`85=0`, Automatic Hold Release) and the other line is then retrieved alone by its button |
@@ -671,8 +684,8 @@ Sound: `SOUNDS.md`, announce beep.
 
 | Case | Words and timing | Tag | Evidence |
 |---|---|---|---|
-| Called set idle | `81=4`, the selected-line lamp 0, `81=6`; then 0x0000 and alert 0E about 0.7 s later, repeated every 5.125 s, each preceded by 0x0000, until the call is answered or abandoned. No change of 18, no Speakerphone lamp, and the caller's Auto Dial lamp stays 1 instead of going to 8. Answer: `81=3` | [M] | `2026-12-05_233922`, `2026-12-06_192057`, `2026-12-06_224021` |
-| Called set off hook on a line | `81=4` (stays 4, marker stays on the line), then 0x0000 and alert 0A once, 0.45 s later; a lone 0x0000 follows 5.1 s after that, where the next beep would have been. No change of 18. When the caller hangs up: `81=0` | [M] | `2026-12-06_180912`, `2026-12-06_230454` |
+| Called set idle | `81=4`, the selected-line lamp 0, `81=6`; then 0x0000 and alert 0E on the next tick (0.675 to 0.975 s later), repeated every 5.125 s, each preceded by 0x0000, until the call is answered or abandoned. No change of 18, no Speakerphone lamp, and the caller's Auto Dial lamp stays 1 instead of going to 8. Answer: `81=3` | [M] | `2026-12-05_233922`, `2026-12-06_192057`, `2026-12-06_224021` |
+| Called set off hook on a line | `81=4` (stays 4, marker stays on the line), then 0x0000 and alert 0A once, 0.45 s later; a lone 0x0000 follows 5.1 s after that, where the next beep would have been (the same after 8B and 93: 0.5; in `2026-12-06_180912` it coincides with the scan's own 0x0000). No change of 18. When the caller hangs up: `81=0` | [M] | `2026-12-06_180912`, `2026-12-06_230454` |
 | What the caller hears | the control unit's intercom ringing tone (1.05 s on in every 4.21 s). It starts within 0.4 s of the first 0E and then runs on its own timer: the caller's tone and the called set's beeps are not in step (4.2 s against 5.1 s) | [M] | `2026-12-06_213658`, `2026-12-06_223736` |
 | What the caller hears in the off-hook case | ringing too, not busy (Chris: "beep beeep, basically intercom ringing") | [I] that this was the same tone | notes 2026-12-06 18:09, 19:20, 19:51 |
 
@@ -832,7 +845,7 @@ for this document).
 | Entering | the set reports status bit 10 for as long as the switch is at P. About 150 ms later `80=0`, `90=0`, `A0=0`, then the program-mode picture (next three rows) |
 | Picture: Intercom lamp | `81=1` if voice announcements are allowed at this station, otherwise 81 is left at 0 (F.4) |
 | Picture: line lamps | each shows that line's ring option: 6 Ring, D Delayed Ring, 4 No Ring (a lamp is sometimes written 4 and then 6) |
-| Picture: reminder | 0x0000 and alert 83 (type 03 with the station's ring choice), first 0.2 to 0.65 s after entry and then every 5.125 to 5.175 s for as long as the set stays in program mode |
+| Picture: reminder | 0x0000 and alert 83 (type 03 with the station's ring choice), first on the next tick (-0.125 to +0.900 s against the first line-lamp word, 55 entries) and then every fifth tick (5.125 s; 0.5) for as long as the set stays in program mode |
 | Feature lamps (Auto Answer, a message-sent lamp at the attendant) | written 0 about 2 s after entry; back 0.7 to 0.9 s after leaving |
 | Leaving | `80=0`, `90=0`, `A0=0` again about 75 ms after the switch leaves P, the selected-line lamp 2, the other line lamps 0 (these follow within 0.3 to 2 s) and `81=0`; the reminders stop |
 
@@ -857,7 +870,7 @@ Things an emulator must tolerate or reproduce:
 | Case | Words and timing | Tag | Evidence |
 |---|---|---|---|
 | Speaker (key 4C) pressed in program mode | steps the station's ring choice through 4 (factory), 5, 6, 7, 0, 1, 2, 3 and back to 4. 75 to 100 ms after each press the control unit sends one extra reminder word with the new choice (83, A3, C3, E3, 03, 23, 43, 63), so the user hears the new ring at once | [M] | `2026-12-05_235336`, `2026-12-06_230208` |
-| The regular reminder schedule | not reset by the press: it keeps its 5.125 s rhythm from the entry into program mode and uses the new code. (The "repeated about 3.2 s later" of the 2026-12-05 entry and the "every 5.125 to 5.175 s" of take 5 are the same thing seen two ways; checked in both decoded captures.) | [M] | the same |
+| The regular reminder schedule | not reset by the press: 17 of 17 regular reminders stay within 2 polls of the old tick (regular to regular across a press: 205 to 207 polls) and use the new code. The "repeated about 3.2 s later" of the 2026-12-05 entry is the rest of the running period: 2.8 to 3.7 s here, because Chris pressed 1.4 to 2.3 s after a reminder each time | [M] | the same, `2026-12-06_012437`; timing study, section 6 |
 | Where the choice lives | the control unit stores it and puts it into the outside ring and the transfer ring for that station (0.5). The set keeps no setting. The eight rings: `SOUNDS.md`, personalized rings | [M] | 0.5 |
 
 ### F.4 Voice Announcement Disable
@@ -1164,7 +1177,7 @@ is in `BENCH.md`.
 | Dead red lamp on Line B of the 10-button set | Chris, 2026-12-05 and 2026-12-06 16:31 | a fault of that set |
 | P contact of the BIS-10 chatters for seconds | F.1 | a worn switch; a control unit must tolerate it, a set emulator need not produce it |
 | Faint whine from the classic sets' speakers when idle | notes 2026-12-05 22:36 | source not investigated |
-| Single polls with bits 14 or 15 set or a failed CRC inside a live session; a stray burst decoded as a status word in the control slot | for example `2026-12-06_173954`, `2026-12-06_183326`, `2026-12-06_212132` | capture or line glitches as far as is known; a hypothesis that some are a retransmission scheme is in `OPEN.md` [I] |
+| Single polls with bits 14 or 15 set inside a live session; control frames printed as bit strings, with the set's reply as a "stray burst" in the control slot | for example `2026-12-06_173954`, `2026-12-06_183326`, `2026-12-06_212132` | not decoder or capture glitches: the flagged words are on the wire with valid check bytes (meaning: `OPEN.md` A-2 [I]), and the bit strings are complete frames sent weak on pin 1, under the decoder's threshold, which the sets answered normally [M]. No check byte fails in any capture. Whether the weak level is a fault of this bench (cord, contact) is open (`OPEN.md` B-42) [I] |
 | Station programming that changed "by itself" between captures (the Auto Dial 10 lamp at line 11 being 86, then 8A, then 86; paging group 70 back at its default) | notes 2026-12-06 19:17, 19:55 | most likely power cycles during re-cabling (section L); not all cases are explained [?] |
 | File names and headings that say more than the capture holds | `2026-12-06_181526` ("announced"), `2026-12-06_200627` ("switch at area code"), `2026-12-06_203434` ("fourth member refused"), and others | planned steps that were not carried out; the log entries carry the corrections |
 
