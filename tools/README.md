@@ -26,6 +26,8 @@ State as of 2026-12-07; section 9 lists what changed that day.
 | `mic_events.py` | microphone `.wav` to sound events (start, length, level, spectrum) | `.venv/bin/python` | no |
 | `mic_slots.py` | microphone `.wav` to the low / mid / high pattern of each ring | `.venv/bin/python` | no |
 | `transcribe.py` | `.wav` to text, locally (faster-whisper) | `.venv/bin/python` | no |
+| `sound_analysis.py` | microphone `.wav` and audio-pair `.npz` to exact pitches, warble period, burst edges, divider fits; compares each recorded alert with its synthesis | `.venv/bin/python` | no |
+| `synth_sounds.py` | alert code, tone name or DTMF digits to a synthesised `.wav` (never into `captures/`); decodes any alert code | `.venv/bin/python` | no (writes a file, plays nothing) |
 
 Every analysis tool prints its full description with `--help`, and a usage line with
 exit status 2 when the arguments are wrong. The two capture tools print the option
@@ -327,8 +329,8 @@ Two containers, two scales:
 
 | File | Scale | Tools |
 |---|---|---|
-| `.npz` (audio pair) | volts | `audio_tones.py`, `dtmf_bursts.py` |
-| `.wav` from the microphone | fraction of full scale (1.00 = clipping); levels compare only within one recording | `mic_events.py`, `mic_slots.py`, `transcribe.py` |
+| `.npz` (audio pair) | volts | `audio_tones.py`, `dtmf_bursts.py`, `sound_analysis.py` (`cu`, `dtmf`) |
+| `.wav` from the microphone | fraction of full scale (1.00 = clipping); levels compare only within one recording | `mic_events.py`, `mic_slots.py`, `transcribe.py`, `sound_analysis.py` (the other subcommands) |
 | `.wav` from an audio pair | scaled to the file's own peak: no level at all | `transcribe.py`; `mic_events.py` runs on it but its levels mean nothing |
 
 ### audio_tones.py
@@ -339,10 +341,10 @@ Prints a line each time the tones change: time, rms of the 0.1 s window in mV, a
 to four spectral lines as (Hz, mV peak). A window counts as loud above 8 mV rms; lines
 under 4 mV are not listed.
 
-Limits: frequencies are multiples of 10 Hz. It cannot give the 355.1, 434.1, 488.3 or
-651.1 Hz figures quoted in `SOUNDS.md`; those came from long FFTs done by hand, and no
-tool does that yet outside the DTMF band. Hook-switch thumps appear as tones at
-0-30 Hz. Times are 0.1 s coarse.
+Limits: frequencies are multiples of 10 Hz. It cannot give the exact tone figures
+quoted in `SOUNDS.md` (355.130 Hz and so on); `sound_analysis.py cu` does (since
+2026-12-07; before that they came from long FFTs done by hand). Hook-switch thumps
+appear as tones at 0-30 Hz. Times are 0.1 s coarse.
 
 ### dtmf_bursts.py
 
@@ -415,6 +417,69 @@ Limits (each seen in the log of 2026-12-06): it prints "You" on music or silence
 invents a sentence now and then, repeats the last sentence over a silent stretch, and
 its word times are not reliable. Use it to learn what was said; take times from the
 level trace (`audio_tones.py`, `mic_events.py`).
+
+### sound_analysis.py
+
+    .venv/bin/python tools/sound_analysis.py SUBCOMMAND
+
+Measures the recorded sounds and compares them with `synth_sounds.py`. Reads
+`captures/` (microphone `.wav`, audio-pair `.npz`) and writes nothing. It produced the
+figures of `notes/analysis-2026-12-07/A-6_sound-synthesis.md`, which gives the method
+and its checks (section 2).
+
+| Subcommand | Prints |
+|---|---|
+| `warble` | warble period and carrier of every M, H, L segment |
+| `lines` | line pattern of the warble against 100 % on/off keying |
+| `beeps` | steady beeps: frequency, harmonics, length |
+| `bursts` | burst timing of the close BIS-10 recordings |
+| `cu` | control-unit tones on the audio pair: exact frequency, level, harmonics, divider fit, low-pass fit, cadence |
+| `dtmf` | DTMF per key, divider fit, clock per line |
+| `validate` | every recorded alert code against its synthesis, and the control (does the comparison tell codes apart); about two minutes |
+| `selftest` | the estimators on synthesised sound, clean and through an artificial reverberation |
+| `flips` | inverted warble periods in `2026-12-06_222723` |
+
+Limits and pitfalls:
+
+- The list of recordings and where each alert word lies in them is a table inside the
+  tool (`TAKES`): data-pair time of the word plus the clock offset of
+  `captures/INDEX.md`. A new recording needs a new row. Offsets are good to 0.05 s, so
+  each sound is aligned on its own onset, not on the word.
+- A pitch read inside a warble is good to about 0.5 % in a room, and is taken from the
+  harmonics above 1.5 kHz only; the fundamental band is pulled by the room. A steady
+  tone reads to about 1e-4.
+- Burst edges are half height of the rms: a 4 ms window for the close recordings, 30 ms
+  in `validate` (which adds 8 ms to both sides). Room recordings read 5 to 37 ms long.
+- `validate` does not use level, so it does not tell a quiet form from its full form.
+- `flips` covers one file. The per-period check of the other takes quoted in the
+  report was a throw-away script and cannot be re-run.
+
+### synth_sounds.py
+
+    .venv/bin/python tools/synth_sounds.py describe CODE             # decode an alert code, no audio
+    .venv/bin/python tools/synth_sounds.py alert CODE -o FILE.wav    # [--repeat N] [--steady S] [--timbre square|beep-take2] [--quiet-db DB]
+    .venv/bin/python tools/synth_sounds.py tone NAME -o FILE.wav     # dial | ringback | busy | error | beep; [--seconds S]
+    .venv/bin/python tools/synth_sounds.py dtmf DIGITS -o FILE.wav   # [--line A|B|C|D|nominal] [--on MS] [--off MS]
+    .venv/bin/python tools/synth_sounds.py examples sounds           # the example set in sounds/
+
+Renders the sounds from the measured model (`SOUNDS.md` R8; evidence and fit errors in
+the report): 48 kHz, 16-bit mono `.wav`. It reads nothing from `captures/` and refuses
+to write there. `describe` prints the segments of any code 00 to FF and says whether
+the code is matched to a recording or a prediction.
+
+Limits and pitfalls:
+
+- **Its output is not evidence.** `sounds/README.md` marks every example "matched" or
+  "PREDICTION". D6, BE and every code the 410 never sent are predictions from the
+  hypothesis `OPEN.md` A-1; the pitch of BE is a placeholder; DTMF `A`-`D` use a
+  guessed divider.
+- The sounder's timbre is not reproduced: alerts are a band-limited square wave.
+  `--timbre beep-take2` copies one microphone position, not the sounder.
+- The files were checked numerically only (`sound_analysis.py validate`); nobody has
+  listened to them (`OPEN.md` D-21). The tool plays nothing itself.
+- 05 and 01 last until the stop word on a real set; `--steady` sets the length here.
+- Small figures differ from the report (low-pass corner, line C's clock): `OPEN.md`
+  A-20.
 
 ## 6. Recipes
 
@@ -515,6 +580,7 @@ lamp state the control unit holds for that set.
 
     .venv/bin/python tools/audio_tones.py captures/<id>_<label>.npz      # what is there, 10 Hz coarse
     .venv/bin/python tools/dtmf_bursts.py captures/<id>_<label>.npz      # DTMF band: length and exact pair
+    .venv/bin/python tools/sound_analysis.py cu                          # exact frequency and cadence, the recordings in its table only
 
 For the cadence of a tone read the `loud` / `quiet` lines of `dtmf_bursts.py` (0.1 s
 steps) or its burst list when the tone or a harmonic lies in 650-1700 Hz (the 434 Hz
@@ -554,6 +620,11 @@ Rules for the hand-written columns: `captures/INDEX.md`, "Keeping this file curr
 | | step, threshold | 50 ms, 0.0015 of full scale |
 | | skipped at the start | 0.6 s |
 | `transcribe.py` | model | `small.en`, CPU, int8, English, no voice-activity filter |
+| `sound_analysis.py` | slot bands | L 480-620, M 690-830, H 1020-1160 Hz, per 50 ms |
+| | pitch inside a warble | autocorrelation at lags of 1 to 12 cycles, signal above 1.5 kHz |
+| | warble period | folding at trial periods, 16x oversampled |
+| `synth_sounds.py` | ringer | half-periods 660, 464, 928 us; 38, 54, 27 half-cycles per keying half; prefix 12 periods, slot 4; beep 587 ms |
+| | tones, DTMF | 3906.25 Hz x 1.000047 / 11, 9, 8, 6; cadence unit 0.26298 s; DTMF clock 80 kHz nominal, one figure per line |
 
 ## 8. Done by hand so far (no tool)
 
@@ -562,7 +633,7 @@ Rules for the hand-written columns: `captures/INDEX.md`, "Keeping this file curr
 | Aligning microphone and wire clocks | recipe 6.4, by reading two listings | takes 5, 8, 9b, 10 had no usable marker |
 | Launching a combined take | commands retyped each time (recipe 6.3) | microphone muted, privacy switch off, AD3 not connected, marker too early |
 | Matching each alert word to its sound and level | timeline and `mic_events.py` side by side, or a subagent with throw-away scripts (not kept) | the take 5 numbers cannot be regenerated |
-| Exact frequency and cadence of a tone outside the DTMF band | long FFT in a scratch script | no tool gives better than 10 Hz there |
+| Exact frequency and cadence of a tone outside the DTMF band | long FFT in a scratch script | until 2026-12-07; now `sound_analysis.py cu`, for the recordings listed inside it |
 | Burst length at a stated definition | threshold crossing against half height, by hand | lengths of 92 and 96 are not strictly comparable |
 | Intervals between two events of one capture | subtracting timeline times | T10, T11, T19 |
 | Naming keys, lamps and alert codes | looked up in `PROTOCOL.md` for every line | every log entry |
@@ -595,6 +666,7 @@ existing captures. Capture tools were not run.
 | `capture_atl.py`, `capture_audio.py`, `ring_merlin.sh` | docstring and usage comment only (code compared with the earlier copy: identical) | none |
 | `captures_index.py` | new | |
 | `flag_census.py`, `raw_window.py`, `alert_grid.py` | new (02:00, written by the two offline analyses); they read files only | |
+| `sound_analysis.py`, `synth_sounds.py` | new (03:00, written by the sound analysis A-6); the first reads files only, the second writes `.wav` files outside `captures/` | |
 | `tools/__pycache__/` | removed (stale bytecode of 2026-12-04, build output) | |
 
 Known defects left alone because the fix is not clearly safe: the default `--ch 1` of

@@ -1,6 +1,7 @@
 # DESIGN.md: the emulators
 
-**Short version (2026-12-07).** Nothing is built: no code, no circuit.
+**Short version (2026-12-07).** Nothing is built: no circuit, and no code except a
+software sound synthesiser (`tools/synth_sounds.py`, numerically checked only).
 
 - To build: a fake set that answers a real control unit, and a fake control unit
   ("mini Merlin") that runs real sets; software models of both first, hardware later,
@@ -62,7 +63,7 @@ Fake set:
 | S7 | Generate the lamp cadences itself from static value codes; the rates are unmeasured (`OPEN.md` B-17) | "Lamp values" |
 | S8 | Obey address 18 | "Address 18, loudspeaker control" |
 | S9 | One alert word = one sound figure; the set repeats nothing by itself; codes 05 and 01 sound until the stop word | "Alert words"; `SOUNDS.md` section 1 |
-| S10 | Two sound outputs with separate volumes: ringer for alerts, loudspeaker for the paging pair | `SOUNDS.md` 1.1 |
+| S10 | Two sound outputs with separate volumes: ringer for alerts, loudspeaker for the paging pair. The ringer is one output pin toggled every 660, 464 or 928 us and gated on and off (a timer with 4 us resolution) | `SOUNDS.md` 1.1; recipe R8 |
 | S11 | Local functions that are never reported may be left out; the simulator shows them as local | "Never reported: local to the set" |
 | S12 | Audio: conversation pair 4-5, paging pair 7-8 | "Physical layer"; `SOUNDS.md` |
 
@@ -78,14 +79,15 @@ Fake control unit:
 | C6 | Every lamp sequence of every feature, per station, including what other stations see | `BEHAVIOUR.md` parts 2 and 3 |
 | C7 | Alert timing: it makes the repetition (rings every 5.125 s), the once-only alerts, the reminder and return timers | `BEHAVIOUR.md` R6, R10 |
 | C8 | Keep all memory and logic (the set is a dumb terminal), and keep it through a power cut | `BEHAVIOUR.md` "The model", "Not to emulate" |
-| C9 | Generate the control unit's tones and DTMF | `SOUNDS.md` sections 2, 3 |
+| C9 | Generate the control unit's tones and DTMF: four square waves from one clock (1 MHz / 256, dividers 11, 9, 8, 6) through one RC low-pass, on a 263 ms cadence unit that is not the poll clock; DTMF as two sines from integer dividers | `SOUNDS.md` sections 2, 3; recipe R8 |
 | C10 | Switch audio: conversation pair, paging pair, conference | `BEHAVIOUR.md` H |
 | C11 | Outside-line side: seize, detect ringing and disconnect, flash, pulse or tone, withhold DTMF for restricted stations | `BEHAVIOUR.md` B, I, K |
 | C12 | Tolerate real sets: T/P overshoot through T, a chattering P contact, 75 ms keys | "Status word" 5.1; `BENCH.md` F3, F6 |
 
 Simulator: take a stream of control words and show one set model's lamps, address 18
 and alert with the capture time; produce status words from clicks; play or name each
-sound (`OPEN.md` A-6); replay every capture and flag any word it cannot interpret,
+sound (`tools/synth_sounds.py` renders any alert code, tone or digit; `SOUNDS.md` R8);
+replay every capture and flag any word it cannot interpret,
 which is also the proof-read of `SCENARIOS.md` (`OPEN.md` A-5); skip the decoder
 artefacts listed in `tools/README.md`.
 
@@ -127,7 +129,7 @@ every part number, stock status and price is unverified.
 | Ranking for the control unit | 1 Pico 2 W or Pico W; 2 plain Pico; 3 RP2040 for the lines plus an ESP32 module for the network; 4 ESP32-S3-DevKitC-1; 5 the owned C3 |
 | Line interface sketch | No ready-made transceiver fits (an RS-485 driver does not match the levels or the idle state). Two buffered rails at the driven levels, an analog switch between them (74HC4053 suggested, unchecked) with inhibit as the idle state, a comparator or fail-safe receiver with about 1 k series resistors; 3 GPIOs per port |
 | Supply | Isolated 48 V, positive to pin 6, fused per port |
-| Audio | Analog switches or a crosspoint; rings and tones by PWM and filter or an I2S amplifier |
+| Audio | Analog switches or a crosspoint; rings and tones by PWM and filter or an I2S amplifier. Since measured (2026-12-07, `SOUNDS.md` R8): rings and tones need only timer-toggled pins (4 us steps for the ringer) and one RC stage; only DTMF needs sines |
 | Main risk | The real units' tolerance for reply delay and levels is unmeasured (`OPEN.md` H-2) |
 
 The levels the sketch aims at, and the patent's own transmitter and receiver, are in
@@ -145,6 +147,7 @@ The levels the sketch aims at, and the patent's own transmitter and receiver, ar
 | Audio pairs: bias, impedance, levels | audio front end | B-20 |
 | What a set needs to work at all | first driven test | H-12 |
 | Lamp flash rates | simulator, fake set | B-17 |
+| The sounder's timbre and drive waveform | a fake set that sounds like a real one | B-33 |
 | Hook and key thresholds of the 410 | fake set input | H-4 |
 
 The H items need a device that drives the pair, so the written plan comes first; the

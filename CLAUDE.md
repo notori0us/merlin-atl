@@ -42,7 +42,8 @@ One subject per document; each fact has one home and the others link to it.
 
 Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`, microphone
 `.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted), `patents/`,
-`backups/` (document and tool archives from before the reorganisation), `.venv/`
+`backups/` (document and tool archives from before the reorganisation), `sounds/`
+(synthesised examples, never evidence), `.venv/`
 (project Python with numpy, matplotlib, faster-whisper).
 
 ## State in ten lines (2026-12-07)
@@ -55,7 +56,8 @@ Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`
   410's tones and all twelve DTMF pairs are measured.
 - Passive capture is essentially finished. What is left needs driving a set (unseen
   lamp codes 9, B, C, E; timing and level tolerances) or a decision by Chris.
-- Nothing has been built yet. Recommended next (not committed): a listen-only decoder
+- No hardware has been built yet; a software sound synthesiser exists
+  (`tools/synth_sounds.py`). Recommended next (not committed): a listen-only decoder
   on the ESP32-C3 board Chris owns. See `PLAN.md`.
 
 ## Rules for working here

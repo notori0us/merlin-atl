@@ -29,7 +29,11 @@ Beside the phases, software only, can start after phase 4:
 
 - **Visual set simulator** that replays captures (shape agreed with Chris 2026-12-06
   17:10). Phase 6 compares a real set with it; phase 8 tests call logic against it.
-- **Re-synthesis of the sounds** from the recordings (Chris 2026-12-06 22:23), A-6.
+- **Re-synthesis of the sounds** from the recordings (Chris 2026-12-06 22:23), A-6:
+  done 2026-12-07 as `tools/synth_sounds.py` with examples in `sounds/` (recipe:
+  `SOUNDS.md` R8), checked numerically only. Left: Chris listens to them beside a real
+  set (D-21); the sounder's timbre (B-33); D6 and BE are predictions until recorded
+  (B-11).
 
 Future idea, noted only, not a phase (Chris, 2026-12-07, said in the session): "mini
 merlin is interesting, but micro merlin (SIP phone to a single merlin line, simplified
@@ -94,3 +98,6 @@ Newest last; append one line per session or milestone.
 - 2026-12-07 02:00: two offline analyses, no bench work: flag-bit census (A-4b closed, A-2
   stays [I]) and timing study (A-4 closed, A-3 narrowed: alerts ride a 1.025 s tick).
   Reports in `notes/analysis-2026-12-07/`; three read-only tools added.
+- 2026-12-07 03:00: offline sound analysis, no bench work, nothing played aloud: ringer
+  pitches and on/off keying, tone and DTMF dividers measured; software synthesiser and
+  `sounds/` (A-6, A-7 closed; A-1 stays [I]). Report in `notes/analysis-2026-12-07/`.

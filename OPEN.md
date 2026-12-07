@@ -11,15 +11,20 @@ left is small.
 - Waiting for Chris: the order of the build phases (D-1), whether and when to drive a
   set (D-2), hardware purchases (D-3), pulling the cartridge and a brief power cut
   (D-9, D-15), the cartridge battery (D-10), the two hypotheses (D-11), the bench
-  state (D-12), opening a set (D-18), refreshing the sagitta snapshot (D-20).
+  state (D-12), opening a set (D-18), refreshing the sagitta snapshot (D-20),
+  listening to the synthesised sounds (D-21).
 - Two untested hypotheses from cross-reading, both [I]: the alert code is the ring
   word of US 4,477,697 (A-1); bits 14 and 15 are a retransmission scheme (A-2). The
-  census of 2026-12-07 found nothing against A-2 but could not test it.
-- Two offline studies of 2026-12-07 closed A-4, A-4b and most of A-3: ring timing is a
-  1.025 s tick (`BEHAVIOUR.md` R6). Left over: the timer behind the hold reminder and
-  Transfer Return (B-25, B-26, A-16), weak frames on pin 1 (B-42, A-17).
-- Cheapest next bench items: B-11 (two unrecorded sounds), B-42 (passive check of the
-  tap cord), B-8, B-10, B-12, B-30.
+  census of 2026-12-07 found nothing against A-2 but could not test it; the sound
+  analysis found the 20 recorded codes consistent with A-1 and the patent's tone
+  generator, as written, wrong.
+- Three offline studies of 2026-12-07 closed A-4, A-4b, A-6, A-7 and most of A-3: ring
+  timing is a 1.025 s tick (`BEHAVIOUR.md` R6); every sound has a generator recipe and
+  a software synthesiser (`SOUNDS.md` R8). Left over: the timer behind the hold
+  reminder and Transfer Return (B-25, B-26, A-16), weak frames on pin 1 (B-42, A-17),
+  the sounder's timbre and some ring-timing detail (B-33, B-43, B-44, H-14).
+- Cheapest next bench items: B-11 (two unrecorded sounds, now with predictions to
+  compare), B-42 (passive check of the tap cord), B-8, B-10, B-12, B-30, B-44.
 - Only a driven line can answer: timing tolerances, unseen lamp values and alert
   codes (H-2 to H-5).
 
@@ -54,27 +59,38 @@ fields [D] (`patents/US4477697A.txt`, paragraphs on FIG. 4 and FIG. 5):
 | 2F | LONG, full, D1, H L L | M 0.6 s, H 0.2 s, L 0.45 s |
 | 8B | LONG, lower, D1, M M M | the 8F figure, 10 dB down |
 | 97 | LONG, full, D2, M M M | 0.22 s, silent to 0.60 s, then 0.6 s |
-| 37 | LONG, full, D2, H L L | M 0.30-0.35 s, silent to 0.60 s, H 0.2 s, L 0.5 s (added after the audit) |
+| 37 | LONG, full, D2, H L L | M 0.18 to 0.22 s [M1], silent to 0.60 s, H 0.2 s, L 0.5 s (added after the audit; the first reading of 0.30-0.35 s is not reproduced, `SOUNDS.md` R1) |
 | 93 | LONG, lower, D2, M M M | the 97 figure, about 9.5 dB down |
 | 83, A3, C3, E3, 03, 23, 43, 63 | LONG, lower, D0, suffix = bits 7-5 | silent 0.6 s, then three slots: bit 5 slot 1, bit 6 slot 2, bit 7 slot 3; 83 = M M M |
-| 0E | SHORT, full, D1, medium, unmodulated | 0.6 s steady 758 Hz, no 20 Hz lines |
+| 0E | SHORT, full, D1, medium, unmodulated | 0.587 s steady 758 Hz, no 20 Hz lines |
 | 0A | SHORT, lower, D1, medium, unmodulated | the same, 12 to 13 dB down |
 | 96 | SHORT, full, D2, modulated | one warbled burst of 0.2-0.27 s |
 | 92 | SHORT, lower, D2, modulated | 0.198 s warble, about 10 dB down |
 | 05 | STEADY, full, medium, unmodulated | steady 758 Hz until the stop word |
 | 01 | STEADY, lower | the same, 12.6 dB down |
-| D6 | SHORT, full, D2, low (if the STEADY table applies), modulated | not recorded. Prediction: about 0.2 s near 545 Hz, warbled. Manual: "single, low-pitched ring" [D] |
-| BE | SHORT, full, D3, "special", modulated | not recorded; "two beeps" (Chris 2026-12-05) |
+| D6 | SHORT, full, D2, low (if the STEADY table applies), modulated | not recorded. Prediction: about 0.2 s at the L pitch, 538.8 Hz ("near 545 Hz" before the pitches were re-measured), warbled. Manual: "single, low-pitched ring" [D] |
+| BE | SHORT, full, D3, "special", modulated | not recorded; "two beeps" (Chris 2026-12-05). Prediction: 100 ms tone, 100 ms gap, 100 ms tone; pitch unknown |
 | 00 | OFF | the stop word |
+
+The sound analysis of 2026-12-07 (`notes/analysis-2026-12-07/A-6_sound-synthesis.md`
+3.6, 3.7, 6) tested the hypothesis on the recordings. It stays [I].
+
+| | Finding |
+|---|---|
+| For | a synthesiser that decodes the code by the table above renders all 20 recorded codes with the right figure: 43 of 43 recordings are nearest to their own code. Code 37 has the same 0.2 s prefix as 97 [M1]. The modulation is amplitude, 100 %, at 50 % duty, and the frame fits 600 + 3 x 200 ms (12 + 3 x 4 warble periods), as the patent says [M] |
+| Against the patent as written (the generator, not the bit mapping) | no single clock divided by 20, 14 and 28 gives the measured M and H; there is no common 20 Hz (19.937 Hz for M, 19.956 Hz for H and L); the tones are +1.0 % (M) and +1.7 % (H, L) above the patent's [M] |
+| Not explained by it | the 0E beep is 0.587 s, neither 12 warble periods nor 11.5 [?] |
+| Adds nothing | for D6, BE and every unrecorded code: the predictions are the table's own |
 
 Weak points: the M5/M6 frequency table is given for STEADY only, so D6 and BE rest on
 an extra assumption; the patent's "inside call" prefix D2 is the 410's transfer ring
-and short reminder; FIG. 3 to 5 are not in `patents/fig/`; measured tones are 1 to 3 %
-above the patent's.
+and short reminder; FIG. 3 to 5 are not in `patents/fig/`; the comparison of the
+recordings does not use level, so bit 2 is not tested by it.
 
-To verify: record D6 and BE (B-11); check the decode against all 22 alert bytes in
-`captures/*.txt`; read FIG. 3 to 5; send unseen codes to a driven set (H-5); B-12.
-From O-49, O-72; frozen handoff 2.3.
+To verify: record D6 and BE (B-11) and compare with the predictions (`SOUNDS.md` R8);
+read FIG. 3 to 5; send unseen codes to a driven set (H-5); B-12. The decode of the 20
+recorded codes against their sound is done (above). From O-49, O-72; frozen handoff
+2.3.
 
 ### A-2. Bits 15 and 14 in both directions are a retransmission scheme [I]
 
@@ -127,8 +143,8 @@ To verify: B-42 (passive), then H-3. From O-39, O-48.
 | B-8 | Does the 410 give up a stopped Auto Dial after about 4 s, or did the late press release the line? Delay from second press to digits | data pair: press, wait 10 s, press; repeat at 2 s | takes 13, 15 |
 | B-9 | Lamp 93 = 1 at an on-hook Auto Dial in take 14, absent at 21:06. Likely line 10's own busy lamp on button 54, reprogrammed at 21:04 [I] | an on-hook Speaker press at defaults (93 = 1 expected) | take 14 |
 | B-10 | Intercom error tone [M1]: which control words, which first digits; same sound as Intercom 99 on 2026-12-06 01:05? | data pair of Intercom + 5 and + 99; a second pins 4-5 recording | take 11 |
-| B-11 | Sounds not recorded: refusal ring D6; two beeps BE (seen only at System Reset); self-test ring; a membrane set's ring; busy for own number; the pager's side of a loudspeaker page; hold-music path | microphone with data pair; pins 4-5 for tones. D6 and BE also test A-1 | O-25 |
-| B-12 | First burst of the transfer ring: 0.22 s (code 97) or 0.30-0.35 s (code 37)? | one quiet take, both codes, one method. A-1 predicts 0.2 s | takes 2, 10, 10b |
+| B-11 | Sounds not recorded: refusal ring D6; two beeps BE (seen only at System Reset), whose pitch (the patent's "special") is unknown; self-test ring; a membrane set's ring; busy for own number; the pager's side of a loudspeaker page; hold-music path | microphone with data pair, close to the set; pins 4-5 for tones. D6 and BE also test A-1: compare with the predictions in `SOUNDS.md` R8 and `sounds/` | O-25 |
+| B-12 | First burst of the transfer ring in code 37. Re-measured 2026-12-07 with one method: 0.186 to 0.218 s, the same as code 97; the 0.30-0.35 s is not reproduced. Still [M1]: one take, with line 12 ringing nearby (`SOUNDS.md` R1) | one quiet take of code 37 with the other sets unplugged | takes 2, 10, 10b; A-6 report 3.4 |
 | B-13 | Never captured: `*76`, `##`, `*92`, `*73` / `*74`, `*32` seen from the set, `#*` on a button-free set | one capture each | O-8, T2 |
 | B-14 | Call Pickup of a call ringing only elsewhere; conference with an intercom party; transfer to a busy station; live calls on Lines C, D | captures; C and D need two more gateway ports | O-9 |
 | B-15 | Toll restriction: third and later digits; tones judged by ear only | dial attempts on pins 4-5 | O-10, T6 |
@@ -149,7 +165,7 @@ To verify: B-42 (passive), then H-3. From O-39, O-48.
 | B-30 | Who heard "BEEP.... BEEEP" in T4; why one 97 word sounded "short long, gap, short long" on 2026-12-05 | ask Chris once | O-24 |
 | B-31 | Are alert sounds really absent from pins 7-8? | repeat take 1 with the probes on 7-8 | O-26 |
 | B-32 | Shortest hand-keyed DTMF digit; why two of four `#` presses gave no tone | data pair and pins 4-5 in two takes of the same tapping | O-27 |
-| B-33 | Exact waveform of the ring tones | synchronous average of the microphone data (A-6); probing the sounder is D-18 | O-28 |
+| B-33 | Waveform of the ring tones. Answered 2026-12-07 by synchronous average: 100 % on/off keying, pitches and periods in `SOUNDS.md` 1.1. Left: the sounder's timbre and the drive waveform (duty cycle, edges, resonance), which the room microphone cannot give | a probe on the sounder (D-18), or a recording in a dead space with a flat microphone (H-10) | O-28; A-6 report 8 |
 | B-34 | Hands-free on pins 7-8 with both ends talking | a scripted two-talker recording | O-29 |
 | B-35 | "Other" jack pin map (parked, D-7) | continuity on an unplugged set, then DC by meter, then scope on safe pins | O-33 |
 | B-36 | Which settings are lost at power-off, one by one; state of the cartridge battery | D-10. Low value: a fault, not behaviour | O-34 |
@@ -157,8 +173,10 @@ To verify: B-42 (passive), then H-3. From O-39, O-48.
 | B-38 | Recall with a second set bridged: did line 11 hang up, or was it dropped? | ask Chris, or repeat with the tap on line 11 | O-36, T7 |
 | B-39 | Line 10's busy lamp on line 11 moved 86, 8A, 86; the marker on Line C at 19:05 | re-read the captures near 17:08 and 19:15 for a power-up or programming keys | O-15 |
 | B-40 | Did `#24` redial in `2026-12-06_154242`? `SCENARIOS.md` row D11 has no capture | ask Chris; one capture | captures audit |
-| B-41 | No level has been compared across microphone files | one take with every alert and fixed controls | log 22:23 |
+| B-41 | No level has been compared across microphone files, so the loudness of L, M and H against each other and of the codes across files is unknown; the synthesiser's validation does not use level | one take with every alert and fixed controls | log 22:23; A-6 report 8 |
 | B-42 | Why the control unit's pin 1 level sags for single frames (weakest cell under 1.1 V in 1,383 of 359,625 answered frames, in clusters), and whether its receiver misses the reply at that moment (A-2) | passive, no driving, needs Chris: one capture while the tap cord on the control-unit side is moved or reseated, one with the probes on the other side of that cord. If flags and weak frames follow the cord, the series-fault explanation holds | census 3.6, 5 |
+| B-43 | Why some warble periods come out upside down [?]: in `2026-12-06_222723` rings 1, 3, 5, 7 of eight hold four or five inverted periods each and start about 50 ms late (ring spacing alternates 5.162 and 5.112 s); rings 2, 4, 6, 8 have none [M1 by tool; seen on the BIS-34D too, by a script that was not kept]. Inaudible (`SOUNDS.md` 1.3) | a close microphone take with the data pair, to see whether the late start is in the alert word; keep the per-period script this time; a probe on the sounder (D-18) | A-6 report 3.5 |
+| B-44 | Close, dry recordings the analysis asks for: one L slot (L's pitch to better than 0.5 %; 13, 13.5 or 14 cycles in the on-half); ten minutes of repeated beeps (does the set's clock drift: quartz or not) | microphone beside the set, other sets unplugged; the reminder in ring choice 0 gives L, Manual Signaling or the intercom ring gives beeps | A-6 report 8 |
 
 ## 3. Needs driving the line, or hardware not on the bench (H)
 
@@ -176,10 +194,11 @@ hookup, itself to be agreed) and H-8 to H-10 (documents, purchases).
 | H-7 | Listen-only decoder on the owned ESP32-C3 (PLAN phase 5) | receiver half of the line interface; hookup written down first | O-43 |
 | H-8 | Display wire format; not learnable from this 410 | a System 25 V2 or Merlin II control unit, or documents | O-44 |
 | H-9 | Equipment-bound features: Hands-Free Unit, Headset Adapter, General Purpose Adapter, Type II and III cartridge functions, a 5-button set, Models 206 / 820, a second tap | purchases | O-45 |
-| H-10 | A better microphone (the Blue Yeti did not enumerate); online recordings (none found) | D-13 | O-46 |
+| H-10 | A better microphone (the Blue Yeti did not enumerate); online recordings (none found). The sounder's timbre needs a flat microphone in a dead space, or a probe (B-33) | D-13 | O-46 |
 | H-11 | Does anything beyond bit 0 of the idle code tell the 410 the set model? | a fake set with other idle codes | O-14 |
 | H-12 | What a set needs from a control unit to work at all | first rung of driving a set | log, hardware options |
 | H-13 | Is the 1.025 s alert tick one clock for the whole control unit or one per station? One tap cannot tell | two stations tapped at once (the second tap is in H-9) | timing study 1.4 |
+| H-14 | Is a ring slot four warble periods (200.4 or 200.6 ms) or a 200.0 ms timer, and why is the 0E beep 0.587 s? The clock offset between microphone and data pair is good to 0.05 s only | the alert word and the sound on one clock to 1 ms (microphone into a scope channel beside the data pair), or a probe on the sounder (D-18) | A-6 report 3.4, 8 |
 
 ## 4. Analysis of what is in the folder (A)
 
@@ -189,8 +208,6 @@ A-1 and A-2 are in section 1.
 |---|---|---|
 | A-3 | Left by the timing study (`notes/analysis-2026-12-07/A-3_timing-study.md`): what makes the 1.025 s tick slip late (program load is [I]); whether the slips at ring codes C3, E3, 03, 23 are more than chance; the cause of 58 lone 0x0000 words; which other lamp changes are left to the scan as the conference hold is. The two timers are B-25, B-26, A-16; the tick's scope is H-13 | O-21, O-47 |
 | A-5 | Replay every capture through the simulator; proof-read every `SCENARIOS.md` row against its capture | O-51 |
-| A-6 | Rebuild clean set sounds from the recordings; test the patent's generator model (15 kHz clock, 20 Hz modulation) | O-52 |
-| A-7 | The 3906.25 Hz divider idea for the 410's tones (divide by 11, 9, 8, 6) [I]; one DTMF generator per line circuit [I] | O-53 |
 | A-8 | Lamp cadence against the phase bit (with B-17) | O-54 |
 | A-9 | Documents not yet read or obtained: the table in `SOURCES.md` | O-55 |
 | A-10 | Manual contradictions: quick reference p. 40 against p. 25 on paging-group lamps; "every minute" against 62.8 s | O-56 |
@@ -200,6 +217,8 @@ A-1 and A-2 are in section 1.
 | A-16 | Hypothesis [I], untested: hold reminder and Transfer Return are counted on a second, free-running, slower beat of about 4.19 s (15 beats = 62.8 s; a "slow second" of 1.047 s), which would explain why every first reminder is 0.2 to 4.0 s shorter than the repeat. Weak support only (timing study 4.2). Test: B-25, B-26 | timing study 4.2 |
 | A-17 | The decoder's 0.8 V threshold hides weak but valid control frames: 17 answered frames in 11 captures have a cell under it and are printed as bit strings or "stray bursts", two flagged words among them. At 0.3 V all but two answered control frames in the collection decode. Decide: change the default of `tools/decode_atl.py`, and re-decode or not (the stored `.txt` files are evidence and were not touched) | census 3.5, 5 |
 | A-18 | Sets with idle code 0x43 (display sets) reply 115 us after the control frame, instead of the 80 to 105 us of every unflagged reply, when they set bit 14 alone (3 of 3, three captures [M]); the 10-button set did not (90 and 92.5 us [M1]). Why is open; a driven line could ask (H-2, H-3) | census 3.6 |
+| A-19 | Left by the sound analysis, answerable from the folder or by thought: where the tones' cadence unit of 0.2630 s comes from (not a whole number of polls; 1027 cycles of the tone clock is a guess [?]); whether the ringer's grid is the 4 us tick or 64 : 45 on a 10.31 us tick (at the edge of the error); what kind of generator counts its keying in tone half-cycles on a clock that wanders (a small processor or a counter chain is a guess [?]) | A-6 report 3.6, 4 |
+| A-20 | The sound report and its tools disagree in small figures: low-pass 1.83 kHz, fit 0.16 dB rms (report, `sound_analysis.py cu`) against 1.84 kHz, 0.24 dB (`synth_sounds.py --help`, `sounds/README.md`); line C's DTMF clock 80 207 Hz (seven tones) and 80 218 Hz (key 5) in the report against 80 204 Hz in `sounds/README.md`; the 0E beep 0.583 to 0.589 s over eleven beeps (report) against "0.584-0.590 s, ten beeps" (comment in `synth_sounds.py`). Decide which the synthesiser should use and make them agree | integration 2026-12-07 |
 
 ## 5. Decisions for Chris (D)
 
@@ -224,9 +243,10 @@ Decided rows stay so nobody reopens them by accident.
 | D-15 | The brief power cut of T24 (wipes the programming) | Open | T24 |
 | D-16 | How to state ten or twelve polls, 3.7 s or 6.6 s | Settled: both counts are given (B-28); the 3.7 s is not in the file (B-27) | audit 5.6 |
 | D-17 | A take launcher that starts recordings and places the test call | Needs Chris's say-so before it is written | captures audit 4 |
-| D-18 | Opening a set (photograph the board, probe the sounder) | Open; never asked | handoff 6 |
+| D-18 | Opening a set (photograph the board, probe the sounder) | Open; never asked. A probe on the sounder would settle B-33, B-43 and H-14 | handoff 6 |
 | D-19 | Idea: "micro merlin (SIP phone to a single merlin line, simplified feature set)" | Noted for the future by Chris 2026-12-07 (in the session); not a phase. `DESIGN.md` section 1 | session |
 | D-20 | Refresh the snapshot on sagitta: it was copied before the 2026-12-07 compression and table rewrite, so it still holds the 5.7 GB of `.csv`; the `.csv.zst` files on lyra have no second copy | Open; touches another host, so Chris to say | session 2026-12-07 01:10 |
+| D-21 | Listen to the synthesised sounds in `sounds/` beside the real set: do the "matched" files sound right apart from the timbre? They were rendered at night and checked numerically only; nothing was played aloud | Open; Chris, by ear, at a bench session | A-6 report 1, 6 |
 
 ## 6. Closed
 
@@ -253,3 +273,5 @@ Decided rows stay so nobody reopens them by accident.
 | ~~A-15~~ | ~~Compress the 5.7 GB of raw `.csv` captures in place~~ | 2026-12-07 01:10 | agreed by Chris; 124 files to `.csv.zst`, 5.74 GB to 0.79 GB, each verified byte for byte; `captures/INDEX.md`, "The raw sample files" |
 | ~~A-4~~ | ~~Is every alert word preceded by 0x0000 one poll earlier? The lone 0x0000 5.1 s after 0A~~ | 2026-12-07 | yes, 368 of 368; the lone 0x0000 is a ring tick with the alert left out, the same after 8B and 93, and lone zeros are common; `PROTOCOL.md` 4.4; `notes/analysis-2026-12-07/A-3_timing-study.md` section 7. Rest (58 unexplained) is A-3 |
 | ~~A-4b~~ | ~~Flag-bit census for A-2: every frame with bit 14 or 15, three polls each side, "stray burst" lines included~~ | 2026-12-07 | done; `notes/analysis-2026-12-07/A-4b_flag-bit-census.md`; result in A-2; rest is B-42, A-17, A-18 |
+| ~~A-6~~ | ~~Rebuild clean set sounds from the recordings; test the patent's generator model (15 kHz clock, 20 Hz modulation)~~ | 2026-12-07 | done, numerically only: `notes/analysis-2026-12-07/A-6_sound-synthesis.md`, `tools/synth_sounds.py`, examples in `sounds/`; recipe in `SOUNDS.md` R8. The patent's architecture holds, its 15 kHz divider and common 20 Hz do not (`SOUNDS.md` 1.1 rule 7). Rest is B-33, B-43, B-44, H-14, A-19, A-20, D-21 |
+| ~~A-7~~ | ~~The 3906.25 Hz divider idea for the 410's tones (divide by 11, 9, 8, 6) [I]; one DTMF generator per line circuit [I]~~ | 2026-12-07 | the ratios 11 : 9 : 8 : 6 on one clock of 3906.434 Hz are [M]; that clock being 1 MHz / 256 stays [I]. DTMF: integer dividers and a clock per line are [M] (lines B and D [M1]); "one generator per line circuit" and the 80 kHz stay [I]. `SOUNDS.md` sections 2 and 3; A-6 report 4, 5. Rest is A-19 |

@@ -161,3 +161,65 @@ B-26, B-27, H-3 updated; new B-42, H-13, A-16, A-17, A-18), `PROTOCOL.md` (2.1, 
 0.7, B.5, C.3, C.5, C.6, C.9, C.12, D.3, F.1, F.3, M), `SCENARIOS.md` (B6, C27, N7, T9,
 T11), `captures/INDEX.md` (four flags cells), `tools/README.md` (three new tools, the
 weak-frame artefact), `PLAN.md`. No capture file, decoder or stored `.txt` was changed.
+
+### 2026-12-07 03:00 offline analysis A-6: sound synthesis (not bench work) [as tagged]
+
+One analysis agent worked from the existing microphone and audio-pair recordings;
+nothing was recorded, driven or changed in `captures/`. Report:
+`notes/analysis-2026-12-07/A-6_sound-synthesis.md` (it also covers A-7 and B-33 as far
+as the recordings go). It added `tools/sound_analysis.py` (measures), `tools/synth_sounds.py`
+(renders) and 35 rendered examples in `sounds/`. The synthesis was validated
+numerically only: nothing was played aloud (night), and Chris has not checked any of
+it by ear. The integration re-ran `sound_analysis.py cu` and `dtmf` and
+`synth_sounds.py describe` for D6, BE and 37; the printed figures match the report.
+Set ringer:
+- Pitches: M 757.6 Hz (seven steady beeps, spread 0.14 Hz), H 1077.6 Hz. [M] L 538.8 Hz
+  as H / 2; read directly 537.2 to 538.0 Hz, inside the 0.5 % a room allows. [I] This
+  corrects "L about 545, M 740-758, H about 1090 Hz": those were spectrum peaks pulled
+  by the room.
+- The warble is 100 % on/off keying at 50 % duty, not a change of pitch; period
+  50.158 ms (M), 50.111 ms (H, L); the waveform repeats from period to period. [M] This
+  corrects "738 Hz for 43 ms then 806 Hz for 7 ms" (738 Hz is a sideband) and "20 Hz".
+- One period is 38, 54, 27 cycles; half-periods 660, 464, 928 us on a 4 us grid. [I]
+- The patent's architecture holds [M]; its generator as written does not: no one clock
+  divided by 20, 14, 28 gives M and H, and there is no common 20 Hz. [M] Pitches are
+  +1.0 % (M) and +1.7 % (H, L) above the patent's.
+- A ring is 12 warble periods of prefix and three slots of 4; it starts with an
+  on-half and each part ends on a silent off-half. [M] for the recorded figures, [I] as
+  a rule and for "4 periods" against "200 ms".
+- Close recordings: 8F 1.180 to 1.182 s; 0E 0.583 to 0.589 s (eleven beeps), not the
+  0.60 to 0.655 s read across the room. [M] Why 0.587 s: [?].
+- First burst of code 37: 0.186 to 0.218 s, the same as 97; the 0.30 to 0.35 s is not
+  reproduced. [M1: one take, line 12 ringing nearby]
+- In `2026-12-06_222723` every other ring holds four or five warble periods with the
+  waveform inverted and starts about 50 ms late. [M1 by tool; the report tags it M on
+  the strength of a per-period script over the BIS-34D takes that was not kept] Cause: [?].
+- The sounder's timbre is not recovered: harmonic levels move by up to 26 dB with the
+  microphone position.
+Control-unit tones and DTMF:
+- 355.130, 434.048, 488.304, 651.072 Hz = one clock of 3906.434 Hz divided by 11, 9, 8,
+  6, each under 1 ppm. [M] for the ratios; the clock being 1 MHz / 256 is [I].
+- Square wave through what fits one RC low-pass at 1.83 kHz. [M as a fit, circuit I]
+- Cadence unit 0.2630 s (ringback 4 of 16, busy 2 and 2, error 1 and 1); not a whole
+  number of polls: the ringback period is 168.30 polls. [M; error tone M1] This
+  corrects "42 of 168 polls". Origin of the unit: [?].
+- The beep on pins 7-8 is 651.07 Hz in both recordings, not 650.2 Hz. The ringback
+  fundamental is 92 to 94 mV through 30 s of `2026-12-06_213658`; the "83 mV sagging to
+  70 mV" is not reproduced (possibly another measure of level). [M]
+- DTMF: rows = clock / 115, 104, 94, 85, columns = clock / 66, 60, 54, seven tones to
+  81 ppm rms. [M as ratios] 80 kHz nominal: [I]. The clock differs per line. [M for A
+  and C, M1 for B and D]
+Synthesiser: against 43 recorded alerts of 20 codes the pitches agree within 0.6 %,
+the warble period within 100 ppm, the slot pattern in every case; each recording is
+nearest to its own code. [M] D6, BE, unsent codes and the 1633 Hz column are
+predictions. The alert code as the patent's ring word (A-1) stays [I].
+Noted by the integration: the report and its tools disagree in small figures
+(1.83 against 1.84 kHz; line C's clock 80 207, 80 218 and 80 204 Hz), now A-20.
+Documents changed: `SOUNDS.md` (1.1 rules 2, 3, 7; 1.2; 1.3; section 2 rule and table;
+section 3; section 4; R1, R5, R7; new R8), `OPEN.md` (A-1 updated; A-6, A-7 closed;
+B-11, B-12, B-33, B-41, H-10, D-18 updated; new B-43, B-44, H-14, A-19, A-20, D-21),
+`DESIGN.md` (short version, S10, C9, simulator, sections 5 and 6), `PLAN.md`,
+`CLAUDE.md` (folders, state), `tools/README.md` (two new tools), `captures/INDEX.md`
+(two "really holds" cells), `notes/INDEX.md`. `PROTOCOL.md`, `BEHAVIOUR.md` and
+`BEHAVIOUR-SEQUENCES.md` needed no change: the figures they quote (1.05 s per 4.21 s,
+0.6 s beep, stored-digit timing) stand as rounded.
