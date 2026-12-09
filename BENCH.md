@@ -11,7 +11,7 @@ Tags: [M] measured, [M1] measured once, [I] inference, [D] documentation, [?] un
 
 | # | Rule |
 |---|---|
-| 1 | **Never put a signal lead on pin 3.** It is -48 V against pin 6 [M] 2026-12-04; the AD3 inputs work to +/-25 V. |
+| 1 | **Never put a signal lead on pin 3.** It is -48 V against pin 6 [M] (jack 10, no set: 2026-12-04, and -48.31 and -48.19 V on 2026-12-07); the AD3 inputs work to +/-25 V. |
 | 2 | **Passive only.** Nothing that drives a set or the data pair, nothing in a set's "Other" jack, no bridged pins, until a written plan exists and Chris has agreed (`DESIGN.md`, "Before driving a set"). The AD3's W1/W2 and V+/V- leads stay unconnected. |
 | 3 | No System Reset (`*99`) and no `*4n` (it reassigns lines on every station). |
 | 4 | Test calls only to 141-144 through `tools/ring_merlin.sh`. From a Merlin set only 101 and 102 (the house PBX's audio testers) may be dialled. No other numbers unless Chris asks. He offered his own number for takes 13 to 15 only; it is not written in this project ("Chris's own number"). |
@@ -23,26 +23,31 @@ Tags: [M] measured, [M1] measured once, [I] inference, [D] documentation, [?] un
 | 10 | **Laptop on battery while the AD3 is connected.** Pin 6 against mains earth has never been measured; unplug the AD3's USB cable before plugging in the charger (working rule of the bench sessions; not in the log before 2026-12-07). |
 | 11 | One recording at a time, started only on Chris's "go" or "set"; no long reports while one runs. |
 
-## 2. State when last touched: 2026-12-07 00:05
+## 2. State when last touched: 2026-12-07 22:30
 
-Valid only if the 410 has not lost power since (rule 5). Last recorded power-off:
-2026-12-06 22:40. Rows sourced "Chris, session" are in the log entry
-`notes/2026-12-07a` 00:40.
+**Changed 2026-12-08 evening (`notes/2026-12-08a`), not yet folded into the table:** AD3
+probes are on the tap at pins 4 and 5 (1+ on wire 4; channel 2 with its two leads
+reversed, to be swapped back; Chris asked at 22:45, not confirmed). After take 5 the
+983 ohm resistor is out and the set's wire 4 is back (seen in the recording). The
+headphone-to-RCA cable to the cartridge's music and page terminals is unplugged
+(Chris 21:51). Whether the 410 lost power since 2026-12-07: asked, not answered.
+
+Valid only if the 410 has not lost power since (rule 5). The 410 lost power between
+2026-12-06 22:40 and this session (Chris, 20:05), so it started tonight from factory
+defaults; the time of that power-off is not recorded. Source of every row: the log
+`notes/2026-12-07c`; the cabling rows are as Chris confirmed at 22:35.
 
 | Item | State | Source |
 |---|---|---|
-| Tap | on jack 10 with line 10 (BIS-34D) | log 2026-12-06 20:32 |
-| AD3 probes | on pins 4 and 5, ground and minus leads on pin 6. **Move to pins 1 and 2 before the next data capture.** | take 15 |
-| Line 12 (BIS-10) | in jack 12, direct | takes 10 to 12 |
-| Line 11 (10-button) | belongs in jack 11, direct; plugged in or not is unrecorded since 22:16 | [?] `OPEN.md` D-12 |
-| Option switches | 1 down (Admin), 6 up (Area Code), Tone/Pulse on Tone | Chris 2026-12-06 20:22 |
-| Line jacks | A = gateway port 9 (141), B = port 10 (142), C and D empty | take 11 |
-| Line 10 | ring choice 4 (put back from ring 1 by Chris about 23:47, "done, back on ring 4"), all lines on Ring, announcements allowed | Chris, session; [M] `2026-12-07_000014` |
-| Line 10, button with key code 65 | Outside Auto Dial to Chris's own number, with a pause (Hold) and a stop (Drop) inside | [M] takes 14, 15 |
-| Line 12, Do Not Disturb | programmed on a button (take 12); **switched off** (Chris about 23:55: "dnd is off on 12") | Chris, session |
-| Line 12, other | ring choice 4; announcements allowed [M1] take 12 | log |
-| Everything else | factory defaults as far as the log knows: paging group 70 = 11, 12, 13; unrestricted; Transfer Return 3 | [I] |
-| A call in progress | none | takes 14, 15 |
+| Tap | on jack 10 with line 10 (BIS-34D), back to normal: the sense resistor used for the supply-current readings is out and the plain pin 3 jumper is in | Chris 22:35 |
+| AD3 probes | not on the breadboard. Put 1+ on pin 1 and 2+ on pin 2, grounds on pin 6, before the next data capture | Chris 22:35 |
+| Lines 11 and 12 | 10-button set in jack 11, BIS-10 in jack 12, both direct | Chris 22:35 |
+| Option switches | not touched: 1 down (Admin), 6 up (Area Code), Tone | 2026-12-06 20:22 |
+| Line jacks | A = gateway port 9 (141), B = port 10 (142), C and D empty | Chris 20:05 |
+| Line 10 programming | factory defaults, except that Line A's ring option was cycled many times for the lamp videos and left on Ring (6) at 20:44; read the lamp in P before a call test | captures `2026-12-07_204130`, `204418` |
+| Everything else | factory defaults [I] | rule 5 |
+| A call in progress | none | captures of 20:48 |
+| Fluke 117 | its current fuse is blown (11 A, 1000 V fast, Fluke PN 803293): volts and ohms only; current by sense resistor | log 21:2x |
 
 Keep this section current: rewrite it at the end of every session and after every
 re-cabling, and log every power-off with its time. Older "bench state" lists in the

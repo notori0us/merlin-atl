@@ -75,7 +75,7 @@ tagged.
 | Ringing here but not selected: a second ringing line, call waiting, Delayed Ring during the delay, No Ring, Do Not Disturb | 4 |
 | Held here, or parked here by Transfer | 8 |
 | Held, or being transferred, by another station | 5 |
-| Held here and selected with the handset down | A (look unknown [?]) |
+| Held here and selected with the handset down | A (red steady, green rapid flash), for as long as it stays so |
 | In use here with another station bridged on | F |
 | In use here in a conference | 3 on both lines |
 
@@ -190,7 +190,7 @@ when idle seizes and releases the selected line. [M] Seq J.
 |---|---|---|
 | Ring repeat | 5.125 s = five ticks of 1.025 s (R6) | [M] |
 | Delayed Ring | marker back after 8.9 s, first ring 9.6 s after arrival | [M1] |
-| Hold reminder | first 58.8 to 62.6 s after Hold, then every 62.8 s; not on the tick, not started by the hang-up; what times it is open | [M] |
+| Hold reminder | one series per station however many lines it holds; a second Hold does not restart it, retrieving the call and holding again does. First reminder 57.9 to 62.6 s after the first Hold, then every 62.8 s (2513 polls). Not on the tick, not started by the hang-up. All reminder times lie on a 5.234 s grid (209.4 polls) that runs on across holds [M]; emulate as a free-running 5.234 s beat with the reminder on the twelfth beat after Hold and every twelfth after [I] | [M] |
 | Transfer Return, count 1 / 3 / 5 | 0.65 s / 12.7 to 18.4 s / 21.95 s after the last dialled digit: about one ring period per count, but its own timer, not on the tick | [M] |
 | Hold of a conference, second step | left to the lamp scan: the wait is the scan's distance from those lamps at the Hold key plus 8 to 10 polls, about 0.2 to 2.4 s | [M] |
 | Failed Call Pickup | Intercom dropped after 4.2 s | [M1] |
@@ -223,7 +223,7 @@ when idle seizes and releases the selected line. [M] Seq J.
 | Feature | What happens | Tag | Rows | Seq |
 |---|---|---|---|---|
 | Power-up, no set | 0x0000, 0.65 s without polls, 0x1000, twelve 0x9000, then fillers; `19=0`, `18=5` once after about 5 s. An empty jack gets no lamp scan | [M] | A3 | A.1 |
-| Power-up, set attached | 0x0000, 0.67 s, 0x1000, fillers. First lamp words 6.5 to 6.8 s after power-on in three decoded captures; the log gives "about 3 s" for one of them (both on record) | [M], [?] | A6 | A.1 |
+| Power-up, set attached | 0x0000, 0.67 s, 0x1000, fillers. First lamp words 6.45, 6.52 and 6.74 s after the 0x0000 in three decoded captures (the log's "about 3 s" for the first was a misreading) | [M] | A6 | A.1 |
 | Set starts answering | within 50 ms: `80=0`, `90=0`, `A0=0`, 0x0000, the marker, `18=5`, `19=0`; then the 39-word scan, the same for every set model. At P: R11 follows at once. At T: fillers until T is left | [M], at P / T [M1] | A1, A7, A8 | A.2 |
 | Set stops answering | not-answered flag (bit 15) on the next ten or twelve words, a few scan words, `19=0`, `18=5`, fillers | [M] | A2 | A.3 |
 | Idle | lamp scan (39 words, repeated), marker at 2, `18=5` | [M] | A4 | A.4 |

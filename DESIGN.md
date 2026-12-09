@@ -15,7 +15,11 @@ software sound synthesiser (`tools/synth_sounds.py`, numerically checked only).
   agreed (section 8). Chris on driving a set, 2026-12-06: "let's not do that right now".
 - The hardware advice in section 5 is a research agent's reading of datasheets, not
   tried on anything.
-- Build order: not decided (`PLAN.md`; `OPEN.md` D-1).
+- Direction (Chris, 2026-12-07, `OPEN.md` D-22): the fake control unit comes first,
+  with SIP for the outside lines and no real line circuits; the SIP-phone project is
+  parked. Audio is switched in software, a codec on every
+  station port (D-23, decided 2026-12-07 22:48). Order of the phases within that: not
+  decided (`PLAN.md`; D-1).
 
 This file states requirements and links to the facts: `PROTOCOL.md` (the wire),
 `BEHAVIOUR.md` (the control unit), `SOUNDS.md` (everything audible). Section names in
@@ -31,7 +35,7 @@ documentation on 2026-12-06, unchecked.
 | Fake control unit ("mini Merlin") | powers and polls real sets, drives lamps and alerts, makes tones and DTMF, switches audio, handles calls | not started |
 | Listen-only decoder | the receiver half of a fake set beside a real set on the real 410; transmits nothing | not started; proposed first hardware step [agent research] |
 | Visual set simulator | software; one face per set model; shows lamps, address 18 and the sounding alert from a stream of control words (a decoded capture, later the fake control unit), and produces status words from clicks. Chris wants it checked against a real set fed the same stream | shape agreed with Chris 2026-12-06 17:10; not started |
-| "Micro Merlin" | future idea, noted only (Chris, 2026-12-07, in the session): "micro merlin (SIP phone to a single merlin line, simplified feature set)". Reading [I]: a one-port control unit for a single set that registers it as one SIP extension (lamps, ring, dial pad, hook, a few line appearances, audio through a codec and the network); the single-port case of the fake control unit, with no switching between sets and no intercom | not a phase (`OPEN.md` D-19) |
+| "Micro Merlin" | future idea, noted only (Chris, 2026-12-07, in the session): "micro merlin (SIP phone to a single merlin line, simplified feature set)". Reading [I]: a one-port control unit for a single set that registers it as one SIP extension (lamps, ring, dial pad, hook, a few line appearances, audio through a codec and the network); the single-port case of the fake control unit, with no switching between sets and no intercom | not a phase (`OPEN.md` D-19); parked behind the 410 emulation, 2026-12-07 (D-22) |
 
 ## 2. Decisions
 
@@ -45,8 +49,11 @@ documentation on 2026-12-06, unchecked.
 | 2026-12-06 | Keep the control unit's start-up sequence in the emulator ("Link layer") | from the reorganisation brief, not in the log: confirm with Chris |
 | 2026-12-06 | Long term a custom PCB from an online assembly service | Chris |
 | 2026-12-06 | Driving a real set: not now | Chris, in the session (not in the log) |
+| 2026-12-07 19:25 | The 410 emulation comes first, with SIP for the outside lines (no real line circuits); Merlin sets as SIP phones are a second project, parked (`OPEN.md` D-22) | Chris |
+| 2026-12-07 22:48 | Audio is fully digital: a codec on every station's conversation and paging pair, all switching, mixing and tones in software; no analogue switch matrix (`OPEN.md` D-23). Reasons: faithful emulation in software, quick iteration, no tracing of the 410's internals | Chris, `notes/2026-12-07c` |
 
-Not decided: build order, any purchase, any date (`OPEN.md` D-1, D-3).
+Not decided: the order of the phases, any
+purchase, any date (D-1, D-3).
 
 ## 3. Requirements
 
@@ -60,7 +67,7 @@ Fake set:
 | S4 | Status word: hook, T/P at P, T/P at T, one key code held while the key is down, the model's idle code otherwise | "Status word", "Key codes" |
 | S5 | Scripted input with human timing (keys 75 to 225 ms, hook as levels) | "Status word" 5.1; `BEHAVIOUR.md` R9 |
 | S6 | Track lamp words for the model's buttons and show each value; no memory needed across a missed word (the scan repeats) | "Control word" 4.1, 4.2 |
-| S7 | Generate the lamp cadences itself from static value codes; the rates are unmeasured (`OPEN.md` B-17) | "Lamp values" |
+| S7 | Generate the lamp cadences itself from static value codes; rates and looks measured 2026-12-07 (`PROTOCOL.md` 4.2): slow flash 1 s in step with the phase bit, rapid flash 100 ms, wink 0.4 s | "Lamp values" |
 | S8 | Obey address 18 | "Address 18, loudspeaker control" |
 | S9 | One alert word = one sound figure; the set repeats nothing by itself; codes 05 and 01 sound until the stop word | "Alert words"; `SOUNDS.md` section 1 |
 | S10 | Two sound outputs with separate volumes: ringer for alerts, loudspeaker for the paging pair. The ringer is one output pin toggled every 660, 464 or 928 us and gated on and off (a timer with 4 us resolution) | `SOUNDS.md` 1.1; recipe R8 |
@@ -143,10 +150,10 @@ The levels the sketch aims at, and the patent's own transmitter and receiver, ar
 | Poll-period tolerance of a set | control unit timing | H-2 |
 | Level and common-mode tolerance on pins 1-2; who supplies the idle bias | driver rails, receiver, bias network | H-2 |
 | Behaviour on a CRC error, both directions | error handling | H-3 |
-| Supply current of each set model | supply and fuse per port | B-22 |
+| The BIS-34D's peak at full speaker and ringer volume (all three models otherwise measured 2026-12-07, `PROTOCOL.md` 2.3: 15 to 22 mA idle, up to 70 mA) | supply and fuse per port | B-22 |
 | Audio pairs: bias, impedance, levels | audio front end | B-20 |
 | What a set needs to work at all | first driven test | H-12 |
-| Lamp flash rates | simulator, fake set | B-17 |
+| On / off split of the rapid flash; the wink of value 5; value 7 (slow-motion video or a driven set) | simulator, fake set | B-17 |
 | The sounder's timbre and drive waveform | a fake set that sounds like a real one | B-33 |
 | Hook and key thresholds of the 410 | fake set input | H-4 |
 
@@ -181,12 +188,12 @@ lamp updates on key reports. Whether it needs all of these is unmeasured
 
 | Hazard or unknown | What is known |
 |---|---|
-| -48 V on pin 3 | a wiring slip puts 48 V on a logic pin |
-| Set supply current | not measured |
+| -48 V on pin 3 | a wiring slip puts 48 V on a logic pin. System 25 feeds the same family of sets from -24 V (`manuals/s25.txt`, ATL Line ZTN79) [D], so a first power-up at 24 V is plausible [I] |
+| Set supply current | BIS-34D: 22 mA idle, 26 off hook, 31 speakerphone, 66-70 mA in self-test; the 410 feeds it from -48.2 V through about 23 ohm [M] (`PROTOCOL.md` 2.3). 10-button and BIS-10: 15 mA idle, at most 33 and 37 mA [M1]. Peaks depend on speaker and ringer volume; the BIS-34D's at full volume is still to read |
 | Driver levels | the measured levels are known; a set's tolerance for others is not |
-| Idle bias and termination | who supplies the bias is unknown; the patent has 300 ohm at each end [D] |
+| Idle bias and termination | both ends supply the bias by design, through their receivers' resistor networks, and the patent has 300 ohm at each end [D]; the 410 alone gives 1.66-1.76 V (read through the scope's 1 Mohm, so perhaps loaded [I]), with a set 2.1-2.4 V [M]; the source impedance of each side is unmeasured [?] |
 | Timing | tolerances unmeasured; the patent says a set's receiver is off for 10 ms after its reply [D] |
-| Transients | unplugging a set spiked the data pins to about -5.5 V [M1] |
+| Transients | one plug-in and one unplug held both data pins near -5 V for 50 to 70 ms (extremes -7.7 V and +4.9 V); +10.8 V once during a re-cabling; other events showed nothing [M1 each] (`PROTOCOL.md` 2.1) |
 | Unknown commands | unseen lamp values, addresses and alert codes have unknown effects on a real set; a sweep (`OPEN.md` H-5) sends exactly those |
 | "Other" jack | no pinout anywhere (`OPEN.md` B-35) |
 

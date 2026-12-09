@@ -24,6 +24,10 @@ One subject per document; each fact has one home and the others link to it.
 | You want | Go to |
 |---|---|
 | Plan, progress, next steps | `PLAN.md` |
+| The software emulators: how to run them, what is modelled, what is chosen, replay results | `emu/README.md`; scoreboard `emu/REPLAY-SCORE.md` |
+| The brief the emulators were built from (2026-12-07) | `EMULATOR-PLAN.md` |
+| Agent drafts, unreviewed: driving a set from the AD3 (nothing agreed); faceplate pictures | `DRIVE-AD3-DRAFT.md`; `faceplates/` (pictures only, no README was written) |
+| The breadboard station port on a Pico 2 W (agent draft, revised after an agent review on 2026-12-08, not agreed), its review and its parts list | `BENCH-PORT-DRAFT.md`; `notes/2026-12-08b_bench-port-draft_review.md`; `BENCH-PORT-PARTS.md` (section 0 is the order) |
 | Pins, levels, frame, CRC, start-up, lamp addresses and values, address 18, alert codes, key codes | `PROTOCOL.md` |
 | What the 410 does: the model, rules R1-R11, each feature in a few lines | `BEHAVIOUR.md` |
 | Word-by-word sequences and timings behind a behaviour (the knowledge bank) | `BEHAVIOUR-SEQUENCES.md`, same section letters |
@@ -43,7 +47,7 @@ One subject per document; each fact has one home and the others link to it.
 Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`, microphone
 `.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted), `patents/`,
 `backups/` (document and tool archives from before the reorganisation), `sounds/`
-(synthesised examples, never evidence), `.venv/`
+(synthesised examples, never evidence), `emu/` (the software emulators), `.venv/`
 (project Python with numpy, matplotlib, faster-whisper).
 
 ## State in ten lines (2026-12-07)
@@ -54,11 +58,19 @@ Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`
   scenario rows); the set is a dumb terminal, all logic lives in the control unit.
 - Every alert code the 410 sends has been matched to its sound by microphone; the
   410's tones and all twelve DTMF pairs are measured.
-- Passive capture is essentially finished. What is left needs driving a set (unseen
-  lamp codes 9, B, C, E; timing and level tolerances) or a decision by Chris.
-- No hardware has been built yet; a software sound synthesiser exists
-  (`tools/synth_sounds.py`). Recommended next (not committed): a listen-only decoder
-  on the ESP32-C3 board Chris owns. See `PLAN.md`.
+- Passive capture is finished (last session 2026-12-07 evening: supply current, lamp
+  looks and flash rates, the hold-reminder beat, the refusal ring). What is left needs
+  driving a set (lamp codes 7, 9, B, C, E; timing and level tolerances) or a decision
+  by Chris.
+- Direction (Chris, 2026-12-07): emulate the 410 first, SIP for the outside lines;
+  Merlin sets as SIP phones are parked. Audio is switched fully in
+  software, a codec per station port (D-23, decided 2026-12-07). End goals: `PLAN.md`.
+- No hardware has been built yet. Software: a sound synthesiser
+  (`tools/synth_sounds.py`) and, since 2026-12-08, the emulators in `emu/`: a control
+  unit core and on-screen sets that exchange only the real words, and a harness that
+  replays the captures against the core. They cover what the behaviour documents
+  describe (lines, hold, intercom, paging, transfer, conference, feature buttons,
+  administration); no audio, no SIP. Choices and replay results: `emu/README.md`.
 
 ## Rules for working here
 

@@ -219,12 +219,12 @@ This section gives the order of events an emulator has to reproduce.
 | No set answering | one word 0x0000; 0.65 s with no polls; one word 0x1000; twelve polls of 0x9000 (the not-answered flag on 0x1000); then fillers only. About 5 s after the first word, `19=0` and `18=5` are sent once. No lamp scan runs while nobody answers | [M] | `2026-12-05_133529`, `2026-12-05_222201` |
 | A set attached and answering | 0x0000 (answered), 0.67 to 0.68 s with no polls, 0x1000, then fillers; no 0x9000 words. A set answers the very first poll, so a set comes up faster than the control unit | [M] | `2026-12-05_002832`, `2026-12-06_204241` |
 | The same, one different start | 0x0000 three times (at 0 s, 1.66 s and 1.90 s after power-on, silence between), then fillers | [M1], read from the decoded capture; not in the lab log | `2026-12-06_204825` |
-| Time until the first lamp words, 2026-12-06 | 6.6 s and 6.8 s after power-on, although the T/P switch had been at P for 3 to 4 s by then. In both, `19=0` and `18=5` came first (5.5 and 5.8 s after power-on, sent twice), then the lamps | [M] | `2026-12-06_204241` (6.6 s), `2026-12-06_204825` (6.8 s) |
-| The same, 2026-12-05, as the log has it | "about 3 s of filler-only polls before the lamp scan resumes" (3.7 s after power-on); log entry 2026-12-05 00:28 | not reconciled [?] | `2026-12-05_002832` |
+| Time until the first lamp words, 2026-12-06 | 6.52 s and 6.74 s after the 0x0000 (first quoted as 6.6 and 6.8 s), although the T/P switch had been at P for 3 to 4 s by then. In both, `19=0` and `18=5` came first (5.5 and 5.8 s after power-on, sent twice), then the lamps | [M] | `2026-12-06_204241` (6.6 s), `2026-12-06_204825` (6.8 s) |
+| The same, 2026-12-05, as the log has it | "about 3 s of filler-only polls before the lamp scan resumes" (3.7 s after power-on); log entry 2026-12-05 00:28 | a misreading: the file reads 6.45 s (next row) | `2026-12-05_002832` |
 | The same capture, read again from the decoded text | only fillers from the 0x1000 word until 6.45 s after power-on, which agrees with the 2026-12-06 figures and not with "about 3 s". The set was at P the whole time and the switch went to centre 1.3 s before the first lamp word, so that capture cannot say whether the wait ended by itself | [M1], cause of the wait's end [?] | `2026-12-05_002832` |
 | Power-off | polls simply stop. Off times in the captures were 6.9, 9.8 and 14.1 s. What a power-off does to the programming of this unit: section L | [M] | the three power-up captures |
 
-For an emulator: a lamp scan that starts anywhere between 3 and 7 s after power-on is
+For an emulator: a lamp scan that starts 6.4 to 6.8 s after power-on is
 inside what has been seen; a set tolerates fillers for any length of time.
 
 ### A.2 A set starts answering (plugged in)
@@ -262,7 +262,7 @@ Both counts are measured; twelve is also the number of 0x9000 words at power-up.
 
 | Case | Words | Tag | Evidence |
 |---|---|---|---|
-| Switch held at T (spring-loaded [D]) | the set reports status bit 11 for as long as it is held. The control unit sends nothing in reply. All lamps flash and the set rings continuously: the test is local to the set | [M1], Chris for what it looks and sounds like | `2026-12-05_133529`, `2026-12-05_134154` |
+| Switch held at T (spring-loaded [D]) | the set reports status bit 11 for as long as it is held. The control unit sends nothing in reply. All lamps flash and the set rings continuously with its default ring (Chris, 2026-12-08; which ring that is was not recorded): the test is local to the set | [M1], Chris for what it looks and sounds like | `2026-12-05_133529`, `2026-12-05_134154` |
 | Switch passing through T on its way back from P | often 75 to 500 ms at T; the control unit ignores that too | [M] | F.1 |
 
 ---

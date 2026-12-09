@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merlin emulators: control unit and outside world</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Merlin 410 emulator</h1>
+  <span class="sub">control unit core, outside world, stations</span>
+  <span class="sub mono" id="clock"></span>
+  <button class="ui" id="power" title="Power-cycle the control unit: the 0x0000 word, 0.65 s without polls, then 6.45 s until the lamps">Power-cycle control unit</button>
+</header>
+<main>
+  <div class="card" style="flex:1 1 380px">
+    <h2>Outside lines (the world beyond the line jacks)</h2>
+    <table class="t" id="lines"></table>
+    <p class="muted">These three buttons are the only inputs that are not words on a data
+    pair: what the line jack would sense.</p>
+  </div>
+  <div class="card" style="flex:1 1 460px">
+    <h2>Station ports</h2>
+    <table class="t" id="stations"></table>
+  </div>
+  <div class="card" style="flex:1 1 100%">
+    <h2>System programming and option switches</h2>
+    <p><label><input type="checkbox" id="sw1"> switch 1 down: administration allowed</label>
+       &nbsp; <label><input type="checkbox" id="sw6"> switch 6 up: Area Code (off: Toll Prefix)</label>
+       &nbsp; <button class="ui" id="factory" title="Forget all programming and power-cycle">Factory defaults</button></p>
+    <dl class="kv" id="system"></dl>
+    <table class="t" id="prog"></table>
+  </div>
+  <div class="card" style="flex:1 1 100%">
+    <h2>Refused or unknown (nothing is guessed silently)</h2>
+    <ul class="notes" id="notes"><li class="muted">nothing yet</li></ul>
+  </div>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>

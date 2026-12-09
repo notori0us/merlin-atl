@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merlin set emulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Set</h1>
+  <span class="sub" id="subtitle"></span>
+  <a href="/" target="_blank">control unit and outside lines</a>
+</header>
+<main>
+  <div>
+    <div class="set" id="set">
+      <div class="cradle">
+        <button class="handset" id="handset" title="Click to lift or hang up">HANDSET</button>
+        <div class="tp">
+          <div class="cap">T / P switch</div>
+          <button id="tpT" title="Test: spring-loaded, hold the mouse button">T (hold)</button>
+          <button id="tpC" class="on">centre</button>
+          <button id="tpP">P program</button>
+        </div>
+      </div>
+      <div>
+        <div class="display" id="display" hidden></div>
+        <div class="facecols">
+          <div>
+            <div class="facecols" id="cols"></div>
+            <div class="fixed" id="fixed"></div>
+            <div class="pad" id="pad"></div>
+            <div class="bottom" id="bottom"></div>
+          </div>
+          <div class="facecols" id="bigcols"></div>
+        </div>
+      </div>
+    </div>
+    <p class="muted" style="max-width:640px">Buttons are levels, as on the wire: the key code is in
+    the status word for as long as the mouse button is down (at least three polls). The labels
+    of the feature buttons show what the control unit has programmed on them; a blank button
+    has no feature. Programming: T/P at P, the button, then the code (User's Guide).</p>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2>What the set is doing</h2>
+      <dl class="kv">
+        <dt>Status word sent</dt><dd class="mono" id="status"></dd>
+        <dt>Ringer</dt><dd id="ringer" class="ringer">silent</dd>
+        <dt>Loudspeaker (18)</dt><dd id="speaker"></dd>
+        <dt>Phase bit</dt><dd class="mono" id="phase"></dd>
+        <dt>Ringer volume</dt><dd><input type="range" id="vol" min="0" max="100" value="40">
+          <button class="ui" id="sound">Enable sound</button></dd>
+      </dl>
+      <p class="muted" id="soundnote">Alert sounds are synthesised by tools/synth_sounds.py from the
+      measured recipe; the sounder's timbre is not reproduced and nobody has compared them by ear
+      yet (OPEN.md D-21).</p>
+    </div>
+    <div class="card">
+      <h2>What the control unit holds (not on the data pair)</h2>
+      <dl class="kv">
+        <dt>Mode</dt><dd id="cumode"></dd>
+        <dt>Selected</dt><dd id="cusel"></dd>
+        <dt>Conversation pair</dt><dd id="cuaudio"></dd>
+        <dt>Ring choice, options</dt><dd id="cuprog" class="mono"></dd>
+        <dt>Programming</dt><dd id="cufeat"></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="logbar">
+        <h2 style="margin:0">Words on this port</h2>
+        <label><input type="checkbox" id="every"> every poll (fillers and scan)</label>
+        <label><input type="checkbox" id="pause"> pause</label>
+        <a id="dl" href="#" target="_blank">log in capture format</a>
+      </div>
+      <div class="log" id="log"></div>
+      <p class="muted">Left: control word and its meaning. Right: the status word the set answered
+      with. Blue: the status changed on this poll.</p>
+    </div>
+  </div>
+</main>
+<script src="set.js"></script>
+</body>
+</html>

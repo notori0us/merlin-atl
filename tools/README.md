@@ -16,7 +16,10 @@ State as of 2026-12-07; section 9 lists what changed that day.
 | `capture_audio.py` | records an audio pair (pins 4-5 or 7-8) with the AD3, writes `.wav` + `.npz` + `.png` | `.venv/bin/python` | **yes** (AD3) |
 | `ring_merlin.sh` | makes the house PBX call one of the 410's line jacks (141-144) | `bash` | **yes** (places a call) |
 | `decode_atl.py` | sample CSV to one line per poll; the decoder library of `capture_atl.py` | `python3` | no |
+| `atl_frames.py` | word list or decoded `.txt` to the two generator voltages for a set, decoded back as a check; writes a `.words` file. Offline only: rung 0 of `DRIVE-AD3-DRAFT.md`, nothing plays it yet (2026-12-08) | `python3` | no |
+| `drive_atl.py` | plays a `.words` file from the AD3's two generator outputs and records them with its scope. Loopback hookup only (generator into scope, nothing on the tap); written 2026-12-08, **not yet run on the device** | `.venv/bin/python` | **yes** (enables the generator outputs) |
 | `timeline.py` | decoded `.txt` to one line per change, and the alert-word listing (`--alerts`) | `python3` | no |
+| `scan_gaps.py` | where the lamp scan runs late or early against 2 polls per slot, per capture or counted over all (`OPEN.md` A-21); first look, 2026-12-08 | `python3` | no |
 | `captures_index.py` | lists the capture sets and checks them against `captures/INDEX.md` | `python3` | no |
 | `alert_grid.py` | decoded `.txt` to alert words, lone 0x0000 words and their place on the 41-poll (1.025 s) tick | `python3` | no |
 | `flag_census.py` | decoded `.txt` (all of them) to every word with bit 15 or 14, with context, and every irregular line | `python3` | no |

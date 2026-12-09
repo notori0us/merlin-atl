@@ -46,7 +46,7 @@ Contents: 1 conventions, 2 physical layer, 3 link layer, 4 control word, 5 statu
 | Pins | Role | Carries | Tag |
 |---|---|---|---|
 | 1, 2 | Data pair | the polled 40 kb/s link, both directions | [M] |
-| 3 | -48 V | set power. Never connect a signal lead here | [M] DMM |
+| 3 | -48 V | set power (2.3). Never connect a signal lead here | [M] DMM, 2026-12-04 and 2026-12-07, jack 10 |
 | 6 | Ground | supply return and reference of the data pair | [M] |
 | 4, 5 | Conversation pair | one 2-wire both-way speech circuit, live only while this set is on a call (handset or speakerphone): far party, own microphone, dial tone, the 410's tones to a caller, DTMF. Never ring or alert sounds | [M] |
 | 7, 8 | Paging pair | audio the control unit sends to the loudspeaker unasked: announce beep and voice of a voice-announced intercom call, group pages; and the hands-free reply while the set's Microphone button is on. Silent during a speakerphone call on an outside line | [M1] per case |
@@ -58,18 +58,22 @@ NRZ, one level per bit cell.
 
 | Quantity | Measured | US 4,454,383 [D] |
 |---|---|---|
-| Idle level against pin 6 | 1.7 V with no set, 2.35 V with a set (the set raises it) [M] | about 2.4 V |
+| Idle level against pin 6 | no set: 1.66-1.76 V through the scope, 1.83-1.85 V on a meter (the scope loads the 410's weak bias) [M]; with a set 2.35 V on both (the set raises it) [M] | about 2.4 V |
 | Driven levels | control unit 3.05 / 1.6 V (3.2 / 1.45 V into an empty jack); set 3.15 / 1.55 V [M1] | 3.1 / 1.7 V: current source and sink per wire, clamped through two diodes to a 2.4 V rail; about 22 mA in a transition |
 | Bit time | 25 us (40 kb/s) [M] | 40 kb/s |
 | Frame | 24 bits, 600-603 us [M] | 0.6 ms |
 | Gap before the reply | 80 to 105 us in every unflagged reply [M]; 115 to 170 us in five of the seven replies with a top bit (3.4) | 75 us (three bit times) |
 | Poll period | 25.00 ms [M] | about 25.3 ms |
 | Back to idle after a frame | about 50 us [M1] | - |
-| Receiver | control unit: not measured [?]. Set: control frames whose weakest bit cell was 0.65 to 0.79 V were answered normally (15 frames); two whose first cells were at 0.24 and 0.44 V drew status bits 15 and 14 [M1 for that lower bound; census, 3.4] | logic beyond +/-1.2 V differential, quiescent within +/-0.5 V |
-| Termination | unpowered 1-2 reads an unstable 400-734 ohm [M] | 300 ohm at each end |
+| Receiver | control unit: not measured [?]. Set, levels at the tap: control frames whose weakest bit cell was 0.65 to 0.79 V were answered normally (15 frames), among them two in which all 24 cells were under 1.0 V (0.79-0.87 V in `2026-12-06_203952`, 0.69-0.98 V in `212132`) [M]; two whose first cells were at 0.24 and 0.44 V drew status bits 15 and 14 [M1 for that lower bound; census, 3.4]; nothing seen between 0.56 and 0.65 V | logic beyond +/-1.2 V differential, quiescent within +/-0.5 V |
+| Termination | set, unplugged, pins 1-2: 299 to 307 ohm on three models [M]. Control unit, unpowered: an unstable 400-734 ohm [M] | 300 ohm at each end |
 
-Plugging or unplugging a set spikes the pair for an instant (-7.7 V and +4.9 V seen)
-[M: `2026-12-06_190225`].
+A plug-in (`2026-12-06_190225`, 6.75 s) and an unplug (`2026-12-05_134154`, 125.40 s)
+each held both data pins near -5 V for 50 to 70 ms, polls riding on top (extremes
+-7.7 V and +4.9 V on pin 2, single samples; edges within one 2.5 us sample, so the
+true peaks may be higher) [M1 each]. Five other plug and unplug events stayed within
+0.6 to 3.3 V. One re-cabling with the tap off the control unit reached +10.8 V on
+both pins (`2026-12-06_023736`, header only) [M1].
 
 ### 2.2 Audio pairs
 
@@ -84,8 +88,50 @@ Plugging or unplugging a set spikes the pair for an instant (-7.7 V and +4.9 V s
 - Levels on 7-8 [M1]: beep 125 mV peak to peak, announcement to 0.6 V peak to peak,
   hands-free reply 20-70 mV rms (1 mV with the Microphone button off). With both ends
   talking only 0.2-0.4 s bursts passed (voice-switched [?]).
+- By meter and resistor, BIS-34D on jack 10, 2026-12-08 (`notes/2026-12-08a`) [M1]: no
+  DC across either pair, idle or on a call (4 mV at most); against pin 6 both sit at
+  2.3 to 2.4 V, a level that wanders by 0.1 V, and the set supplies it (0 V on the jack
+  until the set is plugged in). At 350 and 440 Hz the conversation pair looks like 180
+  to 200 ohm into the 410 (outside call) and 720 to 750 ohm into the set (handset up);
+  magnitudes only, no phase, nothing above 440 Hz. Unplugged BIS-34D at DC: 4-5 about
+  940 ohm, 7-8 about 221 kohm, the same both ways and with the handset up or down.
 - Unpowered resistances into the 410 [M, DMM]: 3-6 1.7 kohm, 4-5 62 ohm, 7-8 55 ohm,
   pin 1 to pins 3 and 6 6.7 Mohm, pin 1 to the audio pairs open.
+
+### 2.3 Power and the unplugged set [`notes/2026-12-07c`]
+
+- BIS-34D on jack 10, a 5.15 ohm sense resistor in pin 3, current and the voltage on
+  the set's side of the resistor read in the same pass [M: two passes for the
+  current, within 3 %]:
+
+  | State | Current | Pins 3-6 at the set |
+  |---|---|---|
+  | no set | 0 | -48.19 V (-48.31 V an hour earlier) |
+  | idle, on hook | 22.1 mA | -47.32 V |
+  | handset off hook | 26.2 mA | -47.22 V |
+  | speakerphone on | 31.2 mA | -47.06 V |
+  | program mode (lamps flashing) | 26 to 34 mA | -47.18 to -46.92 V |
+  | self-test at T | 66 to 70 mA | -46.06 to -45.97 V |
+
+- About 1.0 W idle, 3.1 W in self-test. Speaker and ringer volume change the load:
+  the BIS-34D's speakerphone row is near minimum volume (-46.76 V at maximum against
+  -47.06 V), so its true peak is not yet measured [?].
+- The other models, same hookup, currents and voltages from two separate passes [M1]:
+
+  | State | 10-button | BIS-10 |
+  |---|---|---|
+  | idle, on hook | 15.0 mA, -47.57 V | 15.6 mA, -47.62 V |
+  | handset off hook | 16.5 mA, -47.54 V | 18.7 mA, -47.48 V |
+  | speaker on, minimum to maximum volume | 19 to 28 mA, -47.45 to -47.18 V | 23 to 37 mA, -47.32 to -46.88 V |
+  | self-test at T | 30 to 33 mA, -47.18 to -47.05 V | 30 to 34 mA, -47.04 to -46.91 V |
+- The feed: between idle and self-test the voltage falls 1.3 V for 46 mA, 29 ohm with
+  the resistor, so about 23 ohm for the 410 with cords and tap (22 ohm in a pass
+  without the resistor) [M]. The first 22 mA cost 0.2 to 0.4 V more than that slope
+  gives, so it is not a plain resistance from zero [M1]; what is in the feed is [?].
+- Unplugged set by meter, pins 1 or 2 to pin 6: 21.5 kohm (BIS-34D), 22.5 kohm
+  (BIS-10), 7.9 Mohm (10-button). Pins 3-6: no plain resistance, different on each
+  model (capacitor charging; 4.8 kohm after discharge on the 10-button; open on the
+  BIS-10).
 
 ## 3. Link layer
 
@@ -121,7 +167,7 @@ unanswered word is repeated with bit 15 for 10-12 polls, then the port falls bac
 |---|---|---|
 | Power-on | 0x0000, pause of 0.65-0.68 s, 0x1000, fillers. A set already attached answers from the first word | [M] 4 of 5 captures |
 | Power-on, no set | as above, but 0x1000 is repeated 12 times as 0x9000; then fillers; `19=0`, `18=5` once, 4.95 s after the 0x0000 | [M] `2026-12-05_133529`, `222201` |
-| Power-on, set attached | fillers only until 6.45-6.69 s after the 0x0000, then the attach sequence (in two of the three, `19=0`, `18=5` about 1 s earlier). T/P at P does not shorten it | [M] `2026-12-05_002832`, `2026-12-06_204241`, `204825` |
+| Power-on, set attached | fillers only until 6.45, 6.52 and 6.74 s after the 0x0000, then the attach sequence (in two of the three, `19=0`, `18=5` about 1 s earlier). T/P at P does not shorten it | [M] `2026-12-05_002832`, `2026-12-06_204241`, `204825` |
 | Set first answers | within 50 ms: `80=0`, `90=0`, `A0=0`, 0x0000, selected-line lamp (`83=2`), `18=5`, `19=0`, then the scan; the first ten words back to back | [M] all four models |
 | ... with T/P at P | the same, then at once the program-mode lamps and alert 83 | [M] `2026-12-06_190225` |
 | ... with T/P at T | fillers only while the switch stays at T; attach sequence 50 ms after it leaves | [M] `2026-12-06_190225` |
@@ -154,6 +200,11 @@ oddity [M1]: in `2026-12-06_204825` the pause was 1.66 s and the second word was
   `2026-12-06_173954`) answered the only three control frames that were damaged on the
   wire, 50 to 75 us late in `173954` [M]. Control bit 14 followed 0xC042 both times,
   not 0xC043 [M1]. Never seen: control bit 14 alone, status bit 15 alone [M].
+- Handling the bench tap makes these exchanges: moving the breadboard and scope leads
+  gave 58 irregular frames and two bit-15 / bit-14 exchanges in five seconds, moving
+  the cords at the set, the tap and the control unit gave none [M1:
+  `2026-12-07_205933`, `notes/2026-12-07c`]. So the flags in idle captures are most likely
+  the tap's doing [I].
 - Before each first flagged word the control unit's own frame was weak on pin 1, and
   the set's reply to it was valid at the tap (5 of 5) [M]; why that leads to bit 15 is
   [?]. The meaning of all this is a hypothesis [I]: retransmission flags of the link
@@ -170,7 +221,8 @@ loudspeaker, 10 is the filler, and a word with address high nibble 0 is an alert
 Nothing else is ever sent [M].
 
 - **Phase bit (12)** flips every 20 polls (500 ms) in every word, fillers included: a
-  1 Hz square wave [M]; probably the timebase for lamp flashing [I].
+  1 Hz square wave [M]. It is the timebase of the slow flash: the green lamp of
+  values 4, 6, D and F is lit while the bit is 1 (two videos, within 30-50 ms) [M].
 - **Filler** = `10=0` (0x0100 / 0x1100). At idle every other poll is a filler, so
   commands go out every 50 ms; when reacting, the control unit sends one command per
   poll and the fillers give way [M].
@@ -209,8 +261,10 @@ Nothing else is ever sent [M].
 ### 4.2 Lamp values
 
 **Rule:** the value is a code, not four bits. Red marks "mine / selected", green
-shows activity. 2 = red steady and 4 = green slow flash combine as 6; beyond that
-treat it as a table. The set makes the flash rhythm; the word is static [M].
+shows activity. Bit 1 = red steady, added to a green pattern: 3 = 2 + 1, 6 = 2 + 4,
+A = 2 + 8 [M]; C to F are a family of their own. The word is static; the set makes
+the rhythms, the slow flash in step with the phase bit [M]. Looks and rates below
+were measured from video on 2026-12-07 (`notes/2026-12-07c`) where tagged [V].
 
 | Value | Red | Green | Used for | Tag |
 |---|---|---|---|---|
@@ -218,18 +272,21 @@ treat it as a table. The set makes the flash rhythm; the word is static [M].
 | 1 | off | steady | in use elsewhere; a station's busy lamp; a feature that is on; 8E, 8F; in administration: selected station, its lines, group members | [M] |
 | 2 | steady | off | this set's selected line (the "red marker"); Administer; attendant: message sent to that station | [M] |
 | 3 | steady | steady | selected line in use by this set; both lines of a conference; Line Request placed on a busy line; busy + message sent [M1] | [M] |
-| 4 | off | slow flash | a call ringing or waiting that is not the selected one; Intercom lamp when an intercom call arrives; program mode: line set to No Ring | [M] |
+| 4 | off | slow flash, 0.5 s on / 0.5 s off [V] | a call ringing or waiting that is not the selected one; Intercom lamp when an intercom call arrives; program mode: line set to No Ring | [M] |
 | 5 | off | wink (mostly on, brief blinks off) | line held or being transferred at another station | [M] |
-| 6 | steady | slow flash | ringing and selected: lifting the handset answers it; program mode: line set to Ring | [M] |
-| 8 | off | rapid flash | line held by this set; Auto Dial lamp of a station calling, paging or signalling this set | [M] |
-| D | slow flash | slow flash (assumed) | program mode: line set to Delayed Ring | [M] wire, [M1] look |
-| F | flash | flash, alternating about once a second | own line with another station bridged on (3, 6, F and back) | [M] wire, [M1] look |
-| 7 | ? | ? | 25-50 ms step when Hold or Transfer is pressed (3, 7, ...) | [M] wire, [?] look |
-| A | ? | ? | 25 ms step when a held line joins a conference (8, A, 3); 0.85 s on a held line selected on hook. Perhaps red + rapid green [I] | [M] wire, [?] look |
+| 6 | steady [V] | slow flash, as 4 [V] | ringing and selected: lifting the handset answers it; program mode: line set to Ring | [M] |
+| 8 | off [V] | rapid flash, 100 ms period [V] (50 / 50 ms [D]) | line held by this set; Auto Dial lamp of a station calling, paging or signalling this set | [M] |
+| D | on, with a blink off of 30-60 ms every 0.40 s (a wink) [V] | slow flash, as 4 [V] | program mode: line set to Delayed Ring | [M] wire, [M1] look |
+| F | 0.5 s on / 0.5 s off, lit while the phase bit is 0 [V] | 0.5 s on / 0.5 s off, lit while red is dark [V] | own line with another station bridged on (3, 6, F and back) | [M] wire, [M1] look |
+| 7 | ? | ? | 25-100 ms step when Hold or Transfer is pressed, always from 3: then 3 after Hold, 5 after Transfer (27 of 27). Perhaps red + wink, 2 + 5 [I]; two video frames showed both lamps lit | [M] wire, [?] look |
+| A | steady [V] | rapid flash, as 8 [V] | a held line selected with the handset down, for as long as that lasts (5.5 s seen); 25 ms step when a held line joins a conference (8, A, 3) | [M] wire, [M1] look |
 | 9, B, C, E | | | never sent | [?] |
 
-- Flash rates are not measured. Candidates from US 4,560,837 [D]: flutter 50 / 50 ms
-  (hold), wink 350 on / 50 off, flash 500 / 500 ms, ring flash 1.2 s on / 4 s off.
+- Rates from 30 frame-a-second video [M1]: slow flash 1.000 s, rapid flash 100 ms
+  (on / off split not resolved), wink 0.40 s with the dark part one or two frames.
+  US 4,560,837 [D] names flutter 50 / 50 ms (hold), wink 350 on / 50 off, flash
+  500 / 500 ms, and a ring flash of 1.2 s on / 4 s off that this 410 does not use for
+  a ringing line (it shows the 0.5 s flash). Value 5's wink is not filmed.
 - In administration mode the Intercom lamp 81 shows the selected station's
   restriction (3 none, 2 no outside calls, 6 toll) and Auto Dial lamps show
   button-free state (8 ringing, 4 no ring, 1 normal) [M]. Sequences per feature:
@@ -288,9 +345,9 @@ switch inside the set [I]. Lamp 8E follows it: 0 with 5, 1 otherwise.
 | 97 (37 in ring 1) | 17 | every 5.125 s | transferred call ringing; also a transfer returning to its sender | short, gap, long | [M] |
 | 93 | 13 | once, 0.2-0.95 s after the announce opens | announced transfer, while the speaker carries the announcement; 97 follows when the announcer hangs up | the same, quiet | [M] |
 | 83 (all eight rings seen) | 03 | every 5.125 s while T/P is at P; one extra word 75-100 ms after each Speaker press | program-mode reminder; stops in administration mode | 0.6 s ring after 0.6 s of silence, quiet | [M] |
-| 96 | 16 | hold reminder: first 60.1-62.6 s after Hold, then every 62.8 s; otherwise once | hold reminder (set on hook); Line Request: line now free; sender of a transfer when Transfer Return is off | short ring, 0.2 s | [M] |
+| 96 | 16 | hold reminder: first 57.9-62.6 s after Hold, then every 62.8 s (2513 polls); otherwise once | hold reminder (set on hook); Line Request: line now free; sender of a transfer when Transfer Return is off | short ring, 0.2 s | [M] |
 | 92 | 12 | once (58.8 s after Hold) | hold reminder, set off hook | the same, quiet | [M1] |
-| D6 | 16, PPP 6 | once per refused key | administration refusal | "single, low-pitched ring" [D], not recorded | [M] code |
+| D6 | 16, PPP 6 | once per refused key, 75 ms after it | administration refusal | short low ring: 0.21 s, about 535 Hz, warbled | [M] |
 | BE | 1E, PPP 5 | once | System Reset confirmation | two beeps (Chris), not recorded | [M1] |
 | 0E | 0E | every 5.125 s | intercom call to a set with Voice Announcement Disable | 0.6 s beep | [M] |
 | 0A | 0A | once | intercom call that cannot be announced to a busy set | the same, quiet | [M] |
@@ -303,8 +360,12 @@ switch inside the set [I]. Lamp 8E follows it: 0 with 5, 1 otherwise.
   after the set goes off hook, and one ring period after a once-only 8B, 93 or 0A,
   where the repeat would have been; off the tick, it opens the lamp words of an
   arriving or returning transfer or an intercom ring, and ends a signal beep [M].
-- The hold reminder is not on the tick and is not timed from the hang-up; what times
-  it is open (`OPEN.md` B-26). Delays after Hold [M]: 60.1 s (`2026-12-05_235934`), 62.05 s (`2026-12-06_183326`), 62.60 s
+- The hold reminder is not on the tick and is not timed from the hang-up. It is one
+  series per station, not per held line, and its times lie on a grid of 2513 / 12 =
+  209.4 polls (5.234 s) that carries over from one hold to the next [M: `2026-12-07_201449`,
+  `202102`]; the first reminder is 11 to 12 grid steps after Hold (eleven of eleven).
+  Reading [I]: a free-running 5.234 s beat, reminder on the twelfth beat
+  (`BEHAVIOUR.md` R10; `OPEN.md` A-16). Delays after Hold [M]: 60.1 s (`2026-12-05_235934`), 62.05 s (`2026-12-06_183326`), 62.60 s
   (`2026-12-06_225745`), and 58.82 s for code 92 (`2026-12-06_224935`).
 - Three set sounds have no alert word: the key click, the self-test ring at T, and
   the announce beep (audio from the control unit on pins 7-8).

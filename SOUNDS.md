@@ -98,7 +98,7 @@ Names and quotes are the manuals' (sources in R2). Measured numbers per take: R1
 | 0A | not in the manuals: intercom call to a busy set | the 0E beep, from the ringer although the set is off hook | quiet, -12 to -13 dB | once |
 | 05 | Manual Signaling beep | steady 758 Hz for as long as the sender holds the button | full (3.5 dB under 8F) | once per press |
 | 01 | the same to a set that is off hook | as 05 | quiet, -12.6 dB | once per press |
-| D6 | Administration refusal, "single, low-pitched ring" | not recorded [?]; prediction in R8 | | once per refused key |
+| D6 | Administration refusal, "single, low-pitched ring" | one short low ring: 207-210 ms, about 535 Hz (the L tone), warbled at 20 Hz [M1: take 16, three rings] | not compared | once per refused key |
 | BE | System Reset confirmation, "two-beep signal" | not recorded; Chris heard two beeps; prediction in R8 | | once |
 
 ### 1.3 The eight personalized rings
@@ -116,7 +116,9 @@ exception: the M tone in all three slots.
   37 measured in ring 1), not to beeps [M: `233356`, `234457`].
 - In program mode the Speaker key steps it 4, 5, 6, 7, 0, 1, 2, 3, 4, and the control
   unit sends the reminder at once in the new ring [M; procedure D, UG2 p. 19].
-- D6 and BE carry fixed values 6 and 5 in the field; their sound is not recorded [?].
+- D6 and BE carry fixed values 6 and 5 in the field. D6 was recorded on 2026-12-07
+  (take 16, `2026-12-07_202933`) and sounds as the A-1 decode predicted; BE is not
+  recorded [?].
 - Waveform [M, report 3.2]: every slot is the on/off keying of rule 1.1-2. Its
   spectrum is the carrier with lines one keying rate apart, odd offsets strong and
   even ones weak (the mark of a 50 % gate); these are the lines "20 Hz apart (698 to
@@ -487,7 +489,7 @@ tags as in sections 1 to 3). Rows marked "prediction" have no recording behind t
 | Quiet forms | the same figure 9 to 13 dB lower | [M] |
 | Control-unit tones | square wave at 3906.25 Hz / 11, 9, 8, 6 (toggle every 1408, 1152, 1024, 768 us), then one RC low-pass at 1.83 kHz; cadences and levels as the table of section 2, unit 263.0 ms, beep 320 ms | [M], clock [I] |
 | DTMF | two sines at 80 000 / n Hz, n = 115, 104, 94, 85 (rows) and 66, 60, 54 (columns); levels and timing as section 3. A real 410 is -0.1 to +0.3 % off this per line | [M] ratios, [I] 80 kHz |
-| D6 (prediction) | L warbled for 200 ms, full volume. Rests on `OPEN.md` A-1 plus the assumption that a short figure takes its pitch from the patent's steady-tone table | [I], not recorded |
+| D6 | L warbled for 200 ms, full volume. Predicted from `OPEN.md` A-1 plus the assumption that a short figure takes its pitch from the patent's steady-tone table; recorded afterwards at 207-210 ms, about 535 Hz, warbled (take 16) | [M1] sound, [I] decode |
 | BE (prediction) | 100 ms tone, 100 ms gap, 100 ms tone, warbled, full volume; the pitch is unknown (the patent's "special"). Agrees with the two beeps Chris heard | [I], pitch [?] |
 | Codes the 410 never sent; DTMF column 1633 Hz (prediction) | by the A-1 decode; divider 49 for the column is a guess | [?] |
 
