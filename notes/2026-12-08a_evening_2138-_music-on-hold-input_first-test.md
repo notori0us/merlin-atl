@@ -446,3 +446,15 @@ of TI's package table (PDIP, lifecycle "Last"). Answer given: buy it for the bre
 with spares; the PCB must not carry this package and takes a current surface-mount
 driver, to be chosen at the PCB design [I: that TI's surface-mount ACT parts stay
 active was not checked].
+
+## 2026-12-09 00:14 Synced with sagitta both ways (Chris asked)
+
+To sagitta: this folder. Compared first by file list, size and date: sagitta had no file
+that lyra lacked and none newer; the 9 files that differed held no line missing here
+except three `OPEN.md` rows rewritten tonight. Committed on lyra (12d6b89, everything
+uncommitted since 2026-12-07 except `faceplates/`), then 31 files and `.git` copied by
+tar over ssh (lyra has no rsync) and checked by SHA-256; 653 files on both sides.
+From sagitta: `merlin-emu` fast-forwarded from 92b68a7 to f55ed9c (GitHub, the commit
+sagitta is on, its tree clean); the private traces in `~/.local/share/merlin-emu`
+(277 files that existed only on sagitta: golden-private-score, golden-private-score-v0,
+tmp-honest) copied, both folders then identical by SHA-256 (403 files).

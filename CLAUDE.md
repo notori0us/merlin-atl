@@ -8,8 +8,8 @@ custom PCB. "Merlin" here always means this, not Asuswrt-Merlin.
 This folder on lyra is the working copy and the authority. It is a local git repository
 (since 2026-12-07, no remote) for the documents, tools and decoded captures; the raw
 captures and audio are too big for git (`.gitignore`) and exist only in the folder and
-in the snapshot on sagitta (`~/workspace/merlin-atl`, a plain rsync copy, last
-refreshed 2026-12-07). Commit when Chris asks or at the end of a session's write-up.
+in the snapshot on sagitta (`~/workspace/merlin-atl`, a plain copy, last
+refreshed 2026-12-09). Commit when Chris asks or at the end of a session's write-up.
 
 ## Read first
 
