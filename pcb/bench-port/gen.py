@@ -164,10 +164,10 @@ conn('J9','receiver',110,238,['AP','AN','BP','BN','GND'])
 conn('J11','audio',110,262,['A4','A5','A7','A8','GND'])
 conn('J8','logic',30,268,['EN1#','EN0#','RX1','RX0','DE','D','U4_R','GND'])
 for i in range(6):
-    place('Mechanical','MountingHole',f'H{i+1}','M3' if i<4 else 'cable tie',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3' if i<4 else 'MountingHole:MountingHole_2.7mm_M2.5')
+    place('Mechanical','MountingHole',f'H{i+1}','M3' if i<4 else 'cable tie',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3' if i<4 else 'MountingHole:MountingHole_3.5mm')
 ls='\n'.join(sx.dump(v,1) for v in libsyms.values())
 open(OUT,'w').write(f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A3")
- (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 4") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 4 after two rounds of review and a routing pass on 2026-12-10: not ordered"))
+ (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 5") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 5 after three rounds of review and a routing pass on 2026-12-10: not ordered"))
  (lib_symbols
 {ls}
  )

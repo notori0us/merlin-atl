@@ -4,7 +4,7 @@ from collections import defaultdict
 NET=sys.argv[1]; OUT=sys.argv[2]
 G=2.54; P=1.27
 W,H=50*G,40*G                       # board size
-REV='draft 4   2026-12-10'
+REV='draft 5   2026-12-10'
 mm=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(mm(x),mm(y))
 # ---- placement: ref -> (x,y in units of 2.54, rotation). Resistor rows are 2 units apart.
 XU,Y0=39,10.5                       # U2 pin 1; its resistors sit left (U2a) and right (U2b) of it
@@ -14,30 +14,28 @@ PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(13,3,0),
  'JP1':(30,13,0),'JP2':(30,17,0),'J10':(30,4,0),
  'U4':(18,19,0),'C5':(21,17,0),'R8':(23,19,0),'R7':(23,21,0),'R9':(23,23,0),
  'R10':(23,25.5,0),'R11':(23,27.5,0),'JP5':(29,25,0),'R12':(23,29.5,0),'R13':(23,31.5,0),'JP6':(29,28,0),'C1':(24,33.5,0),'JP7':(29,32,0),
- 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+float(os.environ.get('J9X','-0.5')),Y0+float(os.environ.get('J9Y','4.5')),int(os.environ.get('J9R','90'))),
+ 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+float(os.environ.get('J9X','-0.5')),Y0+float(os.environ.get('J9Y','7')),int(os.environ.get('J9R','90'))),
  'R25':(XL-4,Y0+.5,0),'R26':(XL,Y0-1.5,180),'R27':(XL,Y0-3.5,180),'R28':(XL,Y0-5.5,180),'R29':(XL-4,Y0-7.5,0),
  'R20':(XL-4,Y0+2.5,0),'R21':(XL,Y0+4.5,180),'R22':(XL,Y0+6.5,180),'R23':(XL,Y0+8.5,180),'R24':(XL-4,Y0+10.5,0),'R40':(XL-4,Y0+12.5,0),
  'R35':(XR+4,Y0+1.5,180),'R36':(XR,Y0-.5,0),'R37':(XR,Y0-2.5,0),'R38':(XR,Y0-4.5,0),'R39':(XR+4,Y0-6.5,180),
  'R30':(XR+4,Y0+3.5,180),'R31':(XR,Y0+5.5,0),'R32':(XR,Y0+7.5,0),'R33':(XR,Y0+9.5,0),'R34':(XR+4,Y0+11.5,180),'R41':(XR+4,Y0+13.5,180),
  'J5':(33.5,25.5,0),'R14':(40.5,25.5,180),'R15':(40.5,27.5,180),
- 'J1':(35,34.5,0),'J3':(43,37,0),'D2':(41,32,270),'R17':(43,30,270),'LED2':(43,28,0),
+ 'J1':(35,34.5,0),'J3':(46,33,90),'D2':(41,32,270),'R17':(43,30,270),'LED2':(43,28,0),
  'J4':(23,37,0),'J11':(19,30,0),'J8':(14,27,0),
  'SW2':(5,27,0),'R16':(8,30,0),'LED1':(9,33,0),'J6':(3,31,0),
- 'H1':(2,2,0),'H2':(48,2,0),'H3':(2,38,0),'H4':(48,38,0),'H5':(47.5,33,0),'H6':(47.5,35.5,0)}   # H5, H6: cable-tie holes for the feed wires
+ 'H1':(2,2,0),'H2':(48,2,0),'H3':(2,38,0),'H4':(48,38,0),'H5':(48.8,29.1,0),'H6':(48.8,34.92,0)}   # H5, H6: cable-tie holes for the feed wires
 # ---- the feed corner is drawn by hand, top layer only: net, width, points in mm
-MAN=[('GND',1.5,[(114.30,93.98),(114.30,81.28),(95.25,81.28)]),   # J3 "+" up, under R17, through D2 cathode, to above jack pin 6
+MAN=[('GND',1.5,[(116.84,78.74),(113.03,78.74),(113.03,81.28),(95.25,81.28)]),                 # J3 "+" left, under R17, through D2 cathode, to above jack pin 6
      ('GND',0.8,[(95.25,81.28),(95.25,85.09)]),                   # down into jack pin 6
-     ('GND',0.8,[(114.30,81.28),(114.30,71.12),(111.76,71.12)]),  # LED2 anode
-     ('GND',1.5,[(104.14,81.28),(104.14,76.20)]),                 # spur out of the corner to the vias
-     ('GND',1.5,[(102.87,77.47),(102.87,76.20)]),
-     ('N48',0.8,[(109.22,86.36),(109.22,93.98)]),                 # R17 -> J3 "-48"
-     ('N48',0.8,[(109.22,91.44),(91.44,91.44),(91.44,87.63)]),    # -> D2 anode -> under the jack -> jack pin 3
+     ('GND',0.8,[(114.30,78.74),(114.30,71.12),(111.76,71.12)]),  # LED2 anode
+     ('GND',1.5,[(104.14,81.28),(104.14,76.20),(102.87,76.20),(102.87,77.47),(104.14,77.47)]),   # spur out of the corner, through all four vias
+     ('N48',0.8,[(116.84,83.82),(116.84,86.36),(106.68,86.36),(106.68,91.44),(91.44,91.44),(91.44,87.63)]),    # J3 "-48" -> R17 -> D2 anode -> under the jack -> jack pin 3
      ('LED2_K',0.5,[(109.22,71.12),(109.22,76.20)])]
 GVIAS=[(104.14,77.47),(104.14,76.20),(102.87,77.47),(102.87,76.20)]   # feed return to the ground plane, 1.0/0.5 mm
 MANNETS={'N48','LED2_K'}            # routed only by hand
 KEEP=[(84.6,83),(102.6,83),(102.6,78.5),(106.2,78.5),(106.2,66.5),(W,66.5),(W,H),(84.6,H)]   # no ground pour in here
 JACKRECT=(84.6,83,102.6,H)          # the part of KEEP where the jack's own nets (and no others) may be routed
-HOLE_R=3.3                          # no copper within this radius of a mounting hole centre
+HOLE_R=3.9                          # no copper within this radius of a mounting hole centre
 GPEN=float(os.environ.get('GPEN','8'))
 GUARD={'AP':2,'AN':2,'BP':2,'BN':2,'RX0':1,'RX1':1}   # other nets pay to run within this many grid steps of these
 TOPONLY={'AP','AN','BP','BN'}       # the receiver nodes stay on the top layer
@@ -232,7 +230,7 @@ def route(n,width,only=None):
     return fails
 # GND is not routed: the pours carry it, the feed return is drawn by hand. GNDTRACK lists pads the pours miss.
 GNDTRACK=[]
-first=os.environ.get('FIRST','AP AN BN BP W1 W2 5V 3V3 RX0 RX1').split()
+first=os.environ.get('FIRST','AP AN BN BP W1 W2 5V 3V3 RX0 RX1 EN1#').split()
 order=first+sorted([n for n in nets if n not in first and n not in MANNETS and n!='GND'],key=lambda n:sum(1 for p in pads if p[0]==n))
 fails=sum(route(n,WIDTH.get(n,0.3)) for n in order)
 if GNDTRACK: fails+=route('GND',0.5,only=[(round(x/P),round(y/P)) for x,y in GNDTRACK])
@@ -289,7 +287,7 @@ U=lambda x,y,s_,*r,**k: silk(s_,x*G,y*G,*r,**k)
 U(3,39.3,'MERLIN bench station port   '+REV,1.2)
 U(24.5,39.3,'[ ] A   [ ] B (jack only)',1.0)
 U(20.4,3.1,'U1 74ACT244',0.9,just='r'); U(20.4,18.1,'U4 HVD1785',0.9,just='r'); U(XU+2.2,Y0-1.1,'U2 LM393',0.9,just='r')
-U(24.5,2.2,'DRIVER 1',1.0); U(24.5,17.2,'DRIVER 2',1.0); U(18,24.6,'PAIR',1.0); U(XU+1.5,2.2,'RECEIVE',1.0,just='c')
+U(24.5,2.2,'DRIVER 1',1.0); U(24.5,17.2,'DRIVER 2',1.0); U(17.2,24.6,'PAIR',1.0); U(XU+1.5,2.2,'RECEIVE',1.0,just='c')
 U(30,11.9,'DRIVER SELECT',0.8,just='c'); U(29.4,14.15,'JP1 W1',0.8,just='r'); U(29.4,18.15,'JP2 W2',0.8,just='r')
 
 for y_ in (13,17): U(30.6,y_+.2,'U1',0.8); U(30.6,y_+1.2,'pair',0.8); U(30.6,y_+2.2,'U4',0.8)
@@ -297,19 +295,21 @@ U(30,20.3,'S1: caps at U1',0.8,just='c')
 U(29.6,24.4,'JP5 TERM',0.8); U(29.6,25.7,'S1: on',0.8)
 U(29.6,27.4,'JP6 DUMMY',0.8); U(29.6,28.7,'on: no set',0.8); U(29.6,29.7,'OFF WITH A SET',0.8); U(29.6,30.3,'(park here)',0.8)
 U(29.6,31.4,'JP7 C1 2n2',0.8); U(29.6,32.7,'S1: on',0.8)
-U(XU+1.5,Y0+8.2,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+8.8,'x10 probe',0.8,just='c')
+U(XU+1.5,Y0+4.7,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+5.3,'x10 probe',0.8,just='c')
 U(5,25.5,'RESET',0.9); U(8.5,3.3,'PICO 2 W   USB end',0.9,just='c')
 for i,s_ in enumerate('4578'): U(23+2*i,34.6,s_,1.0,just='c')
 U(21.6,36.2,'J4 AUDIO',0.9,just='r'); U(21.6,36.9,'entry at',0.8,just='r'); U(21.6,37.5,'the edge',0.8,just='r')
-silk('-48V',109.22,100.5,1.0,just='c'); silk('+',114.3,100.3,1.4,just='c')
-silk('J3 FEED',117.6,92.4,0.8); silk('wires at edge',117.6,93.6,0.8)
-silk('tie',123.4,87.0,0.8,just='c')
-U(35,32.3,'1',0.8,just='c'); U(38.5,32.3,'8',0.8,just='c'); U(33.6,31.4,'J1 JACK 3=-48V 6=+',0.8)
-for k_,t_ in enumerate(('LED2 lit:','-48V LIVE','22k + LED2','on pins 3-6:','not rung 4c')): silk(t_,115.7,69.9+1.15*k_+(0.4 if k_>1 else 0),0.8)
+silk('+',122.4,79.0,1.4); silk('-48V',122.4,84.1,0.9)
+silk('J3 FEED',113.2,88.6,0.8); silk('wires at edge',113.2,89.8,0.8)
+silk('tie',123.95,91.4,0.8,just='c')
+silk('K',106.1,81.6,0.8,just='c')
+silk('+',116.84,75.2,1.4,just='c',back=True); silk('-48V',116.84,87.5,1.0,just='c',back=True); silk('3',91.44,84.6,1.0,just='c',back=True); silk('6=+',95.25,82.3,0.9,just='c',back=True)
+U(34.5,32.3,'1',0.8,just='c'); U(38.5,32.3,'8',0.8,just='c'); U(33.6,31.4,'J1 JACK 3=-48V 6=+',0.8)
+for k_,t_ in enumerate(('LED2 lit:','-48V LIVE','22k+LED2','on 3-6:','not rung','4c')): silk(t_,115.7,69.6+1.1*k_+(0.3 if k_>1 else 0),0.8)
 silk('K',107.5,71.5,0.9,just='r'); silk('A',113.5,71.5,0.9)
 zone=[(84.6,H-1),(84.6,83),(102.6,83),(102.6,78.5),(106.2,78.5),(106.2,66.5),(W-1,66.5)]
 line(zone); line(zone,back=True)
-silk('-48V ZONE',W-1.5,68.2,1.0,just='r'); silk('-48V ZONE',112,99,1.6,just='c',back=True); silk('-48V',98,89.5,1.2,just='c',back=True)
+silk('-48V ZONE',W-1.5,68.2,1.0,just='r'); silk('-48V ZONE',112,99,1.6,just='c',back=True); silk('-48V',93,95.5,1.2,just='c',back=True)
 SHORT={'UART_TX':'TX','UART_RX':'RX','3V3_EN':'3VEN','GND':'G','U4_R':'U4R','':'NC'}
 SIDE={'J12':'l','J6':'l','J7':'r','J8':'r','J10':'r','J11':'r','J9':'r','J5':'r'}
 NAME={'J6':'J6 UART','J8':'J8 LOGIC','J10':'J10 SUPPLY','J11':'J11 AUDIO','J9':'J9 RX','J5':'J5 WIRE','J12':'J12','J7':'J7'}
@@ -332,15 +332,21 @@ for fp in b.GetFootprints():
         fp.Reference().SetVisible(False)
         (x1,y1),(x2,y2)=padpos[(r,'1')],padpos[(r,'2')]
         lab=f'{r} '+val.replace('(socket)','skt')
-        if abs(x1-x2)<0.01: silk(lab,x1+2.1,(y1+y2)/2-(1.1 if r[0]=='D' else 0),0.8,just='c',rot=90)
+        if r=='D2': silk(lab,x1-2.1,(y1+y2)/2+0.7,0.8,just='c',rot=90)
+        elif r=='R17': silk(lab,x1,max(y1,y2)+2.0,0.8,just='c')
+        elif abs(x1-x2)<0.01: silk(lab,x1+2.1,(y1+y2)/2,0.8,just='c',rot=90)
         else: silk(lab,(x1+x2)/2,y1-2.1,0.8,just='c')
     if r[0]=='C':
         fp.Reference().SetVisible(False)
         (x1,y1),(x2,y2)=padpos[(r,'1')],padpos[(r,'2')]
-        if abs(x1-x2)<0.01: silk(f'{r} {val.split()[0]}',x1+2.2,(y1+y2)/2+0.4,0.8)
-        else: silk(f'{r} {val.split()[0]}',(x1+x2)/2,y1-(3.4 if r=='C4' else 2.3),0.8,just='c')
+        if abs(x1-x2)<0.01: silk(f'{r} {val.split()[0]}',x1,min(y1,y2)-2.2,0.8,just='c')
+        else: silk(f'{r} {val.split()[0]}',(x1+x2)/2,y1-(3.4 if r in ('C4','C5') else 2.3),0.8,just='c')
     if r=='LED1':
         (x1,y1),(x2,y2)=padpos[(r,'1')],padpos[(r,'2')]; silk('K',x1-1.6,y1+3.6,0.8,just='c'); silk('A',x2+1.6,y2+3.6,0.8,just='c')
+    for gi in list(fp.GraphicalItems()):          # footprint outlines at least 0.15 mm
+        if r=='D2' and hasattr(gi,'GetText') and gi.GetText()=='K': fp.Remove(gi); continue
+        if r in ('H5','H6') and gi.GetLayer() in (pcbnew.F_CrtYd,pcbnew.B_CrtYd): fp.Remove(gi); continue   # tie holes: no screw head
+        if gi.GetLayer() in (pcbnew.F_SilkS,pcbnew.B_SilkS) and gi.GetClass()=='PCB_SHAPE' and gi.GetWidth()<mm(0.15): gi.SetWidth(mm(0.15))
     if r[0]=='H' or r in ('U1','U2','U4','A1','LED2','JP1','JP2','JP5','JP6','JP7','J1','J3','J4'): fp.Reference().SetVisible(False)
 # ---- report: closest foreign copper to anything on N48 (pads, tracks, pours)
 n48=[]; other=[]

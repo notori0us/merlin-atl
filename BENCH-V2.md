@@ -275,6 +275,9 @@ Timing design, the same for one port and ten:
   needs 0.6 ms frame + up to 0.17 ms gap + 0.6 ms reply, so only one port is ever active.
 - One PIO state machine sends and counts the slot itself, so the grid does not depend on
   the CPU. It starts the receive state machine through a PIO interrupt flag: no skew.
+- Pin numbers for the board version: `BENCH-PCB.md` section 3 (since 2026-12-10 RX0 GP16,
+  RX1 GP17, D GP18, DE GP19, EN0# GP21, EN1# GP22; the lower GPIO of each pair is RX0,
+  D, EN0#).
 - The receive state machine samples the two comparator outputs (adjacent pins) every tick
   for 1.7 ms into memory by DMA. The CPU decodes afterwards: it finds its own frame and
   compares it with what was sent, ignores 30 us after the frame ends, finds the reply's

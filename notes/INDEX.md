@@ -127,6 +127,7 @@ session.
 | 21 | `2026-12-10c_bench-pcb-draft3.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Draft 3: what was done with each draft 2 finding. Not reviewed. Then the pass for simple routing and its two corrections. |
 | 22 | `2026-12-10d_bench-pcb-draft4.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Draft 4: the simplicity pass applied, six Pico pins moved (C12). Not reviewed. |
 | 23 | `2026-12-10e_bench-pcb-draft4_reviews.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. The two reviews of draft 4: merged findings, Neon's reply as received. |
+| 24 | `2026-12-10f_bench-pcb-draft5.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Draft 5: what was done with each draft 4 finding (one not fixed). Not reviewed. |
 | 13 | `planning_next-session_not-done-yet_as-of-2026-12-07.md` | written 2026-12-05, amended to 2026-12-06 02:00; frozen 2026-12-07 00:07 | L3546-3605 | N - 3505 | 100 | "Next session" list of 2026-12-05 with later todos (two emulators, scenario enumeration, functions not yet captured, list of sounds, deferred idea of driving the pair from the AD3) and "Not done yet". Mostly overtaken; kept as a snapshot. |
 
 Old line order, for the proof in section 5: 1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.
