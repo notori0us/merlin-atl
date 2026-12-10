@@ -167,7 +167,7 @@ for i in range(6):
     place('Mechanical','MountingHole',f'H{i+1}','M3' if i<4 else 'cable tie',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3' if i<4 else 'MountingHole:MountingHole_3.5mm')
 ls='\n'.join(sx.dump(v,1) for v in libsyms.values())
 open(OUT,'w').write(f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A3")
- (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 6") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 6 after four rounds of review and a routing pass on 2026-12-10: not ordered"))
+ (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 7") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 7 after five rounds of review and a routing pass on 2026-12-10: not ordered"))
  (lib_symbols
 {ls}
  )

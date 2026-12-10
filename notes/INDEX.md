@@ -129,6 +129,7 @@ session.
 | 23 | `2026-12-10e_bench-pcb-draft4_reviews.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. The two reviews of draft 4: merged findings, Neon's reply as received. |
 | 24 | `2026-12-10f_bench-pcb-draft5.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Draft 5: what was done with each draft 4 finding (one not fixed). Not reviewed. |
 | 25 | `2026-12-10g_bench-pcb-draft5_reviews_draft6.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Neon's review of draft 5 (reply as received), what draft 6 did with it. |
+| 26 | `2026-12-10h_bench-pcb-draft6_reviews_draft7.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Reviews of draft 6 (Neon: ready to order; agent: no must-fix) and the late agent report on draft 5; what draft 7 did with them. |
 | 13 | `planning_next-session_not-done-yet_as-of-2026-12-07.md` | written 2026-12-05, amended to 2026-12-06 02:00; frozen 2026-12-07 00:07 | L3546-3605 | N - 3505 | 100 | "Next session" list of 2026-12-05 with later todos (two emulators, scenario enumeration, functions not yet captured, list of sounds, deferred idea of driving the pair from the AD3) and "Not done yet". Mostly overtaken; kept as a snapshot. |
 
 Old line order, for the proof in section 5: 1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.

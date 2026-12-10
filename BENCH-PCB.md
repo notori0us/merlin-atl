@@ -1,11 +1,12 @@
 # BENCH-PCB.md: the bench station port as a board
 
-**Status: DRAFT 6 of 2026-12-10. Drafts 1, 2, 4 and 5 were each reviewed by a fresh agent
-and by Gemini 4 Neon (`notes/2026-12-10a`, `b`, `e`, `g`); draft 3 got a pass for simple
-routing (`c`), draft 4 applied it with six Pico pins moved (C12, `d`), draft 5 turned J3
-to the board edge (C13, `f`). Draft 6 is the scripts rerun with the draft 5 findings
-fixed (`notes/2026-12-10g_bench-pcb-draft5_reviews_draft6.md`). It has not been looked at
-by a person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+**Status: DRAFT 7 of 2026-12-10. Drafts 1, 2, 4, 5 and 6 were each reviewed by a fresh
+agent and by Gemini 4 Neon (`notes/2026-12-10a`, `b`, `e`, `g`, `h`); draft 3 got a pass
+for simple routing (`c`), draft 4 applied it with six Pico pins moved (C12, `d`), draft 5
+turned J3 to the board edge (C13, `f`). On draft 6 Neon said "ready to order" and the
+agent found no must-fix; draft 7 is draft 6 with their small remaining items
+(`notes/2026-12-10h_bench-pcb-draft6_reviews_draft7.md`). It has not been looked at by a
+person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -37,7 +38,7 @@ board for this version.
 | C6 | DE pull-down 4.7 kohm, not 10 kohm | the datasheet allows up to 100 uA of input current [D]; through 10 kohm that is 1.0 V, above the 0.8 V input-low limit | 10 kohm as written, relying on the chip's own pull-down |
 | C7 **owner 2026-12-10 ("fix all of those", after the reviews)** | JP1 and JP2 are three-pin selectors (driver 1, pair, driver 2), one for W1 and one for W2; JP3 and JP4 are gone | with one cap per selector both drivers cannot be on the pair at once | four two-pin jumpers and the rule "never both" |
 | C8 **as C7** | J10 reads 5V, GND, 3V3, GND | a slipped probe between neighbours no longer joins 5 V to the Pico's 3.3 V rail | 5V, 3V3, GND, GND |
-| C10 **owner 2026-12-10 ("do draft 3, fix all of those", after the second reviews)** | J3's two screws are swapped: -48 V on the jack side, "+" on the outside; D2 and R17 stand upright beside it; two 2.7 mm holes for a cable tie beside J3 | the `N48` track no longer passes in front of the "+" wire entry; the feed wires can be tied down | draft 2's order and no tie |
+| C10 **owner 2026-12-10 ("do draft 3, fix all of those", after the second reviews)** | J3's two screws are swapped: -48 V on the jack side, "+" on the outside; D2 and R17 are turned to run up and down the board beside it; two 2.7 mm holes for a cable tie beside J3 | the `N48` track no longer passes in front of the "+" wire entry; the feed wires can be tied down | draft 2's order and no tie |
 | C13 **owner 2026-12-10 ("fix it all", after the draft 4 reviews)** | J3 is turned so its wires leave by the right-hand board edge ("+" the upper screw, -48 V the lower); the tie holes are 3.5 mm, one above and one below the wires, between J3 and the edge | in draft 4 the wires left by the bottom edge and had to bend back round a mounting screw to reach the tie | J3 facing the bottom edge with the holes below it |
 | C11 **same as C10** | JP6 is a three-pin header: cap on 1-2 = dummy on, cap on 2-3 = parked | the cap that must come off with a set has a place to stay | two pins |
 | C12 **owner 2026-12-10 ("do the pin swap version as draft 4")** | Six signals move to the Pico's right-hand column: EN1# GP22, EN0# GP21, RX1 GP17, RX0 GP16, DE GP19, D GP18. GP2 to GP5, GP7 and GP8 become spares on J12 | the chips sit on that side: 665 mm less track, 48 fewer vias, the ground plane in one piece (against draft 3) | the old pins and the placement changes only (3265 mm, 91 vias) |
@@ -181,7 +182,7 @@ The four 270 kohm positions are in pin sockets (330 kohm is the lower-threshold 
 `N48` touches J3, J1 pin 3, D2 and the LED2 resistor, nothing else, and has no test pin.
 Layout rule: 2 mm or more between `N48` copper and anything else wherever the jack's own
 pin spacing allows; no ground pour near it; top layer only; its screw is marked on the
-silkscreen. How draft 6 meets it: section 5. The
+silkscreen. How draft 7 meets it: section 5. The
 jack's contact numbering is checked by meter against the tap's breakout on the bare
 board before anything is powered (a mirrored footprint would put -48 V on pin 6).
 
@@ -220,16 +221,16 @@ outline round the -48 V corner on both sides.
   lyra and, since 2026-12-10, on sagitta). Nets are joined by label, not by drawn wires.
   KiCad's rule check reports no electrical errors (its only messages are about library
   tables not set up for the command-line run).
-- Board, draft 6: `bench-port.kicad_pcb`; pictures `bench-port-top.png` (KiCad's
+- Board, draft 7: `bench-port.kicad_pcb`; pictures `bench-port-top.png` (KiCad's
   rendering of the bare board), `bench-port-board.pdf`, `bench-port-bottom.pdf`,
-  `bench-port-silk.pdf`; manufacturing files `bench-port-gerbers-draft6.zip` (two copper
+  `bench-port-silk.pdf`; manufacturing files `bench-port-gerbers-draft7.zip` (two copper
   layers, two masks, two silkscreens, outline, plated and unplated drill files apart).
   **Not reviewed, not looked at by a person and not ordered.** Placed and routed by
   `board.py`. Figures are [computed by `board.py` and by the simplicity pass's two
   scripts over the board file].
-  - **Feed corner drawn by hand, top layer only.** `N48` 0.8 mm, 39 mm: J3's lower screw
+  - **Feed corner drawn by hand, top layer only.** `N48` 0.8 mm, 37 mm: J3's lower screw
     down and left past R17 to x = 106.68 mm, down to D2's anode, left under the jack
-    body with a step up round the jack's right peg hole, up to jack pin 3. It passes no wire entry. The return 1.5 mm from J3 "+" left
+    body at y = 90.80 mm (off the router's grid), up to jack pin 3. It passes no wire entry. The return 1.5 mm from J3 "+" left
     through D2's cathode to above jack pin 6 (0.8 mm for the last 3.8 mm), with a spur
     drawn through all four 1.0/0.5 mm vias into the plane just outside the corner.
     R17's body lies across the return track.
@@ -237,11 +238,11 @@ outline round the -48 V corner on both sides.
     feed tracks exist; in the jack's part only the jack's own nets run. No ground pour
     in the corner.
   - **Clearances to `N48`**: 1.04 and 1.34 mm to the jack's four neighbouring pads,
-    1.39 mm to the pad of pin 7 (where the track steps round the peg), 1.59 to 1.94 mm
-    to the tracks leaving pins 1, 2, 4 and 5, 2.48 mm between J3's two pads, more to
-    everything else. 1.59 mm to the jack's right peg hole (draft 5: 0.54 mm).
-  - **Ground**: poured on the bottom only, in one piece. 238 mm of 2963 mm of track is
-    on the bottom (240 of 2978 mm in draft 6), the longest straight piece 14 mm; 67 vias. EN1# has 15 mm on the
+    1.59 to 1.94 mm to the tracks leaving pins 1, 2, 4 and 5, 2.02 mm to the pads of
+    pins 5 and 7, 2.48 mm between J3's two pads, more to everything else. 1.18 mm to
+    the jack's right peg hole (unplated; draft 5: 0.54 mm).
+  - **Ground**: poured on the bottom only, in one piece. 238 mm of 2976 mm of track is
+    on the bottom, the longest straight piece 14 mm; 67 vias. EN1# has 15 mm on the
     bottom (draft 4: 27 mm, 19 mm of it in one piece beside Pico pin 23).
   - **Receiver**: AP, AN, BP, BN are 27, 43, 34 and 41 mm, top layer only. No RX track
     runs beside AN, BN or a UART pin within 2.6 mm. RX0 and RX1 are 184 and 166 mm.
@@ -250,11 +251,11 @@ outline round the -48 V corner on both sides.
     the receiver; JP1 above JP2, each 7.6 mm from the nearest socketed pad, as is J5.
   - **Mounting holes**: no track within 4.7 mm of a hole centre (draft 4: 3.4 mm at H2).
   - **Silkscreen**: references on every connector and jumper, K and A at the LEDs and
-    K at D2, NC at J7, "+" above and "-48V" below J3 (clear of the wires) and on the back, "3=-48V" and
-    "6=+" at the jack on the back, the LED2 note ("not for rung 4c") just above the
+    K at D2, NC at J7, "+" above and "-48V" below J3 (clear of the wires) and on the back, "3" under pin 3 with "-48V" below it and "6" above pin 6 with "+" above it
+    on the back, "tie 2.5mm" at the tie holes (a 3.6 mm tie does not pass 3.5 mm), the LED2 note ("not for rung 4c") just above the
     zone line; C4 moved 3.8 mm away from the Pico; text and footprint outlines at least 0.15 mm; KiCad reports no text over
     text, pads or holes. Labels can still have a tented via under them.
-  - Supplies 0.8 mm (5V 251 mm, 3V3 262 mm), pair 0.4 mm, 100 nF footprints 2.5 mm
+  - Supplies 0.8 mm (5V 253 mm, 3V3 262 mm), pair 0.4 mm, 100 nF footprints 2.5 mm
     pitch, resistor rows 5.08 mm apart, mounting holes 5 mm in.
   - KiCad's design-rule check: no errors, nothing unconnected; warnings only for the
     jack's own outline at the board edge and for library tables. Its schematic-parity

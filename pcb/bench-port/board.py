@@ -4,7 +4,7 @@ from collections import defaultdict
 NET=sys.argv[1]; OUT=sys.argv[2]
 G=2.54; P=1.27
 W,H=50*G,40*G                       # board size
-REV='draft 6   2026-12-10'
+REV='draft 7   2026-12-10'
 mm=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(mm(x),mm(y))
 # ---- placement: ref -> (x,y in units of 2.54, rotation). Resistor rows are 2 units apart.
 XU,Y0=39,10.5                       # U2 pin 1; its resistors sit left (U2a) and right (U2b) of it
@@ -29,7 +29,7 @@ MAN=[('GND',1.5,[(116.84,78.74),(111.76,78.74),(111.76,81.28),(95.25,81.28)]),  
      ('GND',0.8,[(95.25,81.28),(95.25,85.09)]),                   # down into jack pin 6
      ('GND',0.8,[(114.30,78.74),(114.30,71.12),(111.76,71.12)]),  # LED2 anode
      ('GND',1.5,[(104.14,81.28),(104.14,76.20),(102.87,76.20),(102.87,77.47),(104.14,77.47)]),   # spur out of the corner, through all four vias
-     ('N48',0.8,[(116.84,83.82),(116.84,86.36),(106.68,86.36),(106.68,91.44),(102.87,91.44),(102.87,90.17),(96.52,90.17),(96.52,91.44),(91.44,91.44),(91.44,87.63)]),    # J3 "-48" -> R17 -> D2 anode -> under the jack -> jack pin 3
+     ('N48',0.8,[(116.84,83.82),(116.84,86.36),(106.68,86.36),(106.68,91.44),(102.87,91.44),(102.87,90.80),(91.44,90.80),(91.44,87.63)]),    # J3 "-48" -> R17 -> D2 anode -> under the jack -> jack pin 3
      ('LED2_K',0.5,[(109.22,71.12),(109.22,76.20)])]
 GVIAS=[(104.14,77.47),(104.14,76.20),(102.87,77.47),(102.87,76.20)]   # feed return to the ground plane, 1.0/0.5 mm
 MANNETS={'N48','LED2_K'}            # routed only by hand
@@ -295,17 +295,17 @@ U(30,20.3,'S1: caps at U1',0.8,just='c')
 U(29.6,24.4,'JP5 TERM',0.8); U(29.6,25.7,'S1: on',0.8)
 U(29.6,27.4,'JP6 DUMMY',0.8); U(29.6,28.7,'on: no set',0.8); U(29.6,29.7,'OFF WITH A SET',0.8); U(29.6,30.3,'(park here)',0.8)
 U(29.6,31.4,'JP7 C1 2n2',0.8); U(29.6,32.7,'S1: on',0.8)
-U(XU+1.5,Y0+4.7,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+5.3,'x10 probe',0.8,just='c')
+U(XU+1.5,Y0+7.0,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+7.6,'x10 probe',0.8,just='c')
 U(5,25.5,'RESET',0.9); U(8.5,3.3,'PICO 2 W   USB end',0.9,just='c')
 for i,s_ in enumerate('4578'): U(23+2*i,34.6,s_,1.0,just='c')
 U(21.6,36.2,'J4 AUDIO',0.9,just='r'); U(21.6,36.9,'entry at',0.8,just='r'); U(21.6,37.5,'the edge',0.8,just='r')
 silk('+',119.4,74.3,1.4,just='c'); silk('-48V',117.5,87.7,0.9,just='c')
 silk('J3 FEED',112.5,89.3,0.8); silk('wires ->',112.5,90.5,0.8)
-silk('tie',123.95,91.4,0.8,just='c')
+silk('tie',123.95,91.4,0.8,just='c'); silk('2.5mm',123.95,92.5,0.8,just='c')
 silk('K',106.1,81.6,0.8,just='c')
-silk('+',116.84,75.2,1.4,just='c',back=True); silk('-48V',116.84,87.5,1.0,just='c',back=True); silk('3=-48V',91.44,90.2,0.9,just='c',back=True); silk('6=+',95.25,81.6,0.9,just='c',back=True)
+silk('+',116.84,75.2,1.4,just='c',back=True); silk('-48V',116.84,87.5,1.0,just='c',back=True); silk('3',91.44,89.5,1.0,just='c',back=True); silk('-48V',91.44,92.6,0.9,just='c',back=True); silk('6',95.25,82.1,1.0,just='c',back=True); silk('+',95.25,80.7,1.2,just='c',back=True)
 U(34.5,32.3,'1',0.8,just='c'); U(38.5,32.3,'8',0.8,just='c'); U(33.6,31.6,'J1 JACK 3=-48V 6=+',0.8)
-silk('LED2 lit:',115.2,69.5,0.8); silk('-48V LIVE',115.2,70.55,0.8)
+silk('LED2 lit:',115.2,69.4,0.8); silk('-48V LIVE',115.2,70.65,0.8)
 silk('22k+LED2 on pins 3-6:',107.0,63.9,0.8); silk('not for rung 4c',107.0,65.0,0.8)
 silk('K',107.5,71.5,0.9,just='r'); silk('A',113.5,71.5,0.9)
 zone=[(84.6,H-1),(84.6,83),(102.6,83),(102.6,78.5),(106.2,78.5),(106.2,66.5),(W-1,66.5)]
