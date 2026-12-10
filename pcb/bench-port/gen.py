@@ -125,14 +125,14 @@ b.R('R9','4k7','DE','GND'); b.C('C5','100n','5V','GND')
 # ---------------- pair
 b=Block('THE PAIR: termination, dummy set, edge capacitor, bias. No clamp diodes.',160,175,cols=3,pitch=50)
 b.R('R10','150 Rt1','W1','RT_M'); b.R('R11','150 Rt2','RT_M','RT_J'); b.JP('JP5','termination','RT_J','W2')
-b.R('R12','150 dummy','W1','DM_M'); b.R('R13','150 dummy','DM_M','DM_J'); b.JP('JP6','dummy set: OFF with a set','DM_J','W2')
+b.R('R12','150 dummy','W1','DM_M'); b.R('R13','150 dummy','DM_M','DM_J'); place('Jumper','Jumper_3_Bridged12','JP6','dummy set: 1-2 on, 2-3 parked; OFF with a set',*b.pos(),{'1':'DM_J','2':'W2','3':None},fp=FP['JP3'])
 b.C('C1','2n2 C0G','W1','C1_J',fp='C5mm'); b.JP('JP7','edge capacitor','C1_J','W2'); b.skip()
 b.R('R14','120k Rb1 (socket)','5V','W1'); b.R('R15','120k Rb2 (socket)','5V','W2')
 
 # ---------------- jack and feed
 text('STATION JACK and FEED ENTRY. N48 = -48 V: jack pin 3, J3, D2, R17 only',140,225)
 place('Connector','8P8C','J1','station jack, unshielded',165,255,{'1':'W1','2':'W2','3':'N48','4':'A4','5':'A5','6':'GND','7':'A7','8':'A8'},fp='Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal')
-conn('J3','FEED: 1 = pin 6 (+), 2 = pin 3 (-48 V)',225,245,['GND','N48'],screw=True)
+conn('J3','FEED: 1 = pin 3 (-48 V), 2 = pin 6 (+)',225,245,['N48','GND'],screw=True)
 b=Block('',290,240,cols=1)
 b.D('D2','1N4007','GND','N48'); b.LED('LED2','feed live','LED2_K','GND'); b.R('R17','22k','LED2_K','N48')
 conn('J4','audio pairs',225,270,['A4','A5','A7','A8'],screw=True)
@@ -162,11 +162,11 @@ conn('J5','wire',110,215,['W1','GND','W2','GND'])
 conn('J9','receiver',110,238,['AP','AN','BP','BN','GND'])
 conn('J11','audio',110,262,['A4','A5','A7','A8','GND'])
 conn('J8','logic',30,268,['EN1#','EN0#','RX1','RX0','DE','D','U4_R','GND'])
-for i in range(4):
-    place('Mechanical','MountingHole',f'H{i+1}','M3',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3')
+for i in range(6):
+    place('Mechanical','MountingHole',f'H{i+1}','M3' if i<4 else 'cable tie',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3' if i<4 else 'MountingHole:MountingHole_2.7mm_M2.5')
 ls='\n'.join(sx.dump(v,1) for v in libsyms.values())
 open(OUT,'w').write(f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A3")
- (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 2") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 2 after the reviews of 2026-12-10: not ordered"))
+ (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 3") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 3 after two rounds of review on 2026-12-10: not ordered"))
  (lib_symbols
 {ls}
  )
