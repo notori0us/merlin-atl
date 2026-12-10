@@ -1,7 +1,7 @@
 # BENCH-PCB.md: the bench station port as a board
 
 **Status: DRAFT 2026-12-10, written on lyra. Not reviewed, nothing ordered. Schematic
-drawn (section 5), board not laid out.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+and a first board layout exist (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -81,7 +81,7 @@ Pico pins [from memory of the standard pinout; the KiCad symbol confirms them]:
 | GP7 | 10 | `DE` | 4.7 kohm to GND (C6) |
 | GP8 | 11 | `D` | |
 | RUN | 30 | SW2 to GND | reset button |
-| the rest | | spare header J7 | |
+| the rest | | headers J12 and J7 | |
 
 ### 3.1 Send, driver 1 (U1 SN74ACT244N, DIP-20 socket)
 
@@ -171,14 +171,15 @@ board before anything is powered (a mirrored footprint would put -48 V on pin 6)
 | J10 "supplies" | 5V, 3V3, GND, GND |
 | J11 "audio" | `A4`, `A5`, `A7`, `A8`, GND |
 | J6 UART | GP0, GP1, GND |
-| J7 spare | the unused GPIOs, 3V3, GND |
+| J12, J7 | every Pico pin, one to one: J12 beside pins 1 to 20, J7 beside pins 40 to 21 (VSYS and ADC_VREF not brought out). These replace the planned spare-GPIO header |
 
-Also: C4 10 uF on 5V; four M3 mounting holes; a small 0.1 inch prototyping area with 5V,
-3V3 and GND rows.
+Also: C4 10 uF on 5V; four M3 mounting holes. The prototyping area first planned is not
+on draft 1.
 
 ## 4. Board
 
-Two layers, all through-hole, about 100 x 80 mm. DIP sockets for U1, U2, U4; two 1 x 20
+Two layers, all through-hole, 127 x 101.6 mm (draft 1; over the 100 x 100 mm that the
+cheapest fab tier covers). DIP sockets for U1, U2, U4; two 1 x 20
 sockets for the Pico; machined pin-socket strips for the 12 resistors that change (Ru1,
 Ru2, Rd1, Rd2, Ra, Rbb, four 270 kohm, Rb1, Rb2). Every jumper and header named on the
 silkscreen with its default.
@@ -187,13 +188,27 @@ Default jumpers for sitting S1: JP1, JP2, JP5, JP6, JP7 on; JP3, JP4 off.
 
 ## 5. Not yet done
 
-- Drawn 2026-12-10 as `pcb/bench-port/bench-port.kicad_sch` (KiCad 10.0.8, installed on
-  lyra that day), with a PDF beside it. The file is generated: `python3 gen.py
-  bench-port.kicad_sch` in that folder rebuilds it from the net list in `gen.py`, so
-  edit `gen.py`, not the drawing. Nets are joined by label, not by drawn wires. KiCad's
-  rule check reports no electrical errors, and the exported net list was read against
-  section 3 net by net. Footprints are assigned (all in KiCad's stock libraries); the
-  board layout has not started.
+- Schematic: `pcb/bench-port/bench-port.kicad_sch` and `bench-port.pdf` (KiCad 10.0.8,
+  installed on lyra 2026-12-10). Nets are joined by label, not by drawn wires. KiCad's
+  rule check reports no electrical errors; the exported net list was read against
+  section 3 net by net.
+- Board, draft 1: `bench-port.kicad_pcb`, pictures `bench-port-board.pdf` and
+  `bench-port-silk.pdf`, manufacturing files `bench-port-gerbers-draft1.zip`. **Not
+  reviewed by a person and not ordered.** Placed and routed by script (`board.py`: a
+  grid router, 0.3 mm tracks, `N48` 0.5 mm on the top layer only, ground pours on both
+  layers kept out of the feed corner and out of the Pico's antenna area). KiCad's
+  design-rule check: every net connected, no clearance errors; what remains is one
+  thermal-relief notice on a ground pad that is also joined by a track, and silkscreen
+  notices. Copper nearest to an `N48` track: 1.39 mm (LED2's own anode), 1.54 and
+  1.84 mm (the jack's neighboring pins), 2.1 mm or more everything else [computed from
+  the board file].
+- Both files are generated. In `pcb/bench-port/`: `python3 gen.py bench-port.kicad_sch`,
+  then `kicad-cli sch export netlist --format kicadsexpr bench-port.kicad_sch -o net.net`,
+  then `python3 board.py net.net bench-port.kicad_pcb`. Edit the scripts, not the files;
+  a change made in KiCad's editors is lost at the next run.
+- Before an order: a person looks at the board in KiCad; the jack, screw-terminal and
+  Pico footprints are compared with the parts' own drawings; the wire-entry side of J3
+  and J4 is confirmed to face the board edge.
 - The jack footprint assumed is Amphenol 54602-908LF (unshielded, through-hole); the
   part and its stock are not checked.
 - `BENCH-V2.md` 4.3 and `BENCH-V2-PARTS.md` still name the LM317HVT as U3; it is out of

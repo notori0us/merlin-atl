@@ -89,7 +89,7 @@ def conn(ref,val,x,y,nets,screw=False):
 # ---------------- Pico
 text('PICO 2 W (in two 1x20 sockets)',25,30)
 spare={12:'GP9',14:'GP10',15:'GP11',16:'GP12',17:'GP13',19:'GP14',20:'GP15',21:'GP16',22:'GP17',24:'GP18',25:'GP19',26:'GP20',27:'GP21',29:'GP22',31:'GP26',32:'GP27',34:'GP28'}
-pn={1:'UART_TX',2:'UART_RX',4:'EN1#',5:'EN0#',6:'RX1',7:'RX0',9:'LED1',10:'DE',11:'D',30:'RUN',33:None,35:None,36:'3V3',37:None,39:None,40:'5V'}
+pn={1:'UART_TX',2:'UART_RX',4:'EN1#',5:'EN0#',6:'RX1',7:'RX0',9:'LED1',10:'DE',11:'D',30:'RUN',33:'AGND',35:None,36:'3V3',37:'3V3_EN',39:None,40:'5V'}
 pn.update(spare)
 for g in (3,8,13,18,23,28,38): pn[g]='GND'
 place('MCU_Module','RaspberryPi_Pico','A1','Pico 2 W',70,85,{str(k):v for k,v in pn.items()},fp='Module:RaspberryPi_Pico_Common_THT')
@@ -97,7 +97,8 @@ b=Block('PICO SUPPORT',40,145,cols=2)
 place('Switch','SW_Push','SW2','reset',*b.pos(),{'1':'RUN','2':'GND'},fp=FP['SW'])
 b.R('R16','1k','LED1','LED1_A'); b.LED('LED1','status','GND','LED1_A'); b.C('C4','10u 16V','5V','GND',pol=True)
 conn('J6','UART',30,215,['UART_TX','UART_RX','GND'])
-conn('J7','spare GPIO',75,255,list(spare.values())+['3V3','5V','GND'])
+conn('J12','Pico pins 1-20',62,255,[pn[k] for k in range(1,21)])
+conn('J7','Pico pins 40-21',88,255,[pn[k] for k in range(40,20,-1)])
 conn('J10','supplies',30,240,['5V','3V3','GND','GND'])
 
 # ---------------- driver 1
