@@ -2,8 +2,10 @@
 
 **Status: DRAFT 2 of 2026-12-10. Draft 1 (written on lyra) was reviewed the same day by
 a fresh agent and by Gemini 4 Neon (`notes/2026-12-10a_bench-pcb-draft1_reviews.md`);
-draft 2 is the scripts rerun with their findings fixed (on sagitta). Draft 2 has not
-been looked at by a person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+draft 2 is the scripts rerun with their findings fixed (on sagitta). Draft 2 was
+reviewed the same way (`notes/2026-12-10b_bench-pcb-draft2_reviews.md`): no wrong
+connection, but open findings, so it is not the board to order. It has not been looked
+at by a person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -221,12 +223,15 @@ outline round the -48 V corner on both sides.
     `board.py`; the same figures from the first reviewer's own scripts]: 1.04 and 1.34 mm
     to the jack's four neighbouring pads (the jack's own pitch), 1.29 mm from the `N48`
     track to jack pads 1 and 5, 1.59 to 1.94 mm to the tracks leaving pins 1, 2, 4 and 5,
-    2.48 mm between J3's two pads, 3.0 mm or more to everything else. Nearest ground pour
-    over 3 mm (draft 1: 0.40 mm).
+    2.48 mm between J3's two pads, 2.86 mm or more to everything else (a W1 track, an A4
+    via, A4 and A5 tracks). Nearest ground pour 3.88 mm (draft 1: 0.40 mm). The no-pour
+    corner does not stop the router: W2 crosses its top edge above LED2, 5 mm or more
+    from `N48` copper (second reviews, `notes/2026-12-10b`).
   - **Ground**: the bottom layer is the ground plane (2 pour pieces, draft 1 had 16).
-    Other nets use it only for hops: 387 mm of 3494 mm of track is on the bottom, the
-    longest single run 13 mm [computed from the board file]. 92 stitching vias on a 5 mm
-    lattice; ground is not routed as thin tracks. The top pour is in 51 pieces, each
+    Other nets use it only for hops: 387 mm of 3494 mm of track is on the bottom; the
+    longest straight piece is 12.7 mm and the longest joined run 25.4 mm (DE) [computed
+    from the board file]. 92 stitching vias on a 5 mm
+    lattice; ground is not routed as thin tracks. The top pour is in 49 pieces, each
     joined to the plane through pads or vias. Three ground pads (A1.38, C4.2, J9.5) join
     the pours solidly instead of through spokes, because the top layer left them fewer
     than two spokes; they take more heat to solder. `board.py` finds these with KiCad's
@@ -238,12 +243,12 @@ outline round the -48 V corner on both sides.
     AP, AN, BN and BP is 30, 46, 44 and 55 mm in all, top layer only (draft 1: 55 to
     95 mm). The top layer is denser for it: W1 and W2 are about 210 mm of track each.
   - Resistor rows are 5.08 mm apart everywhere; J5 is 11 mm from the nearest jumper and
-    19 mm from jack pin 3; mounting holes 5 mm in from the edges with no copper within
-    3.3 mm (nylon standoffs are still the safe choice).
+    16.5 mm (its nearest pin) from jack pin 3; mounting holes 5 mm in from the edges with
+    no copper within 3.27 mm of the centre (nylon standoffs are still the safe choice).
   - KiCad's design-rule check on draft 2: no errors, nothing unconnected; warnings only
     for the jack's own outline at the board edge and for library tables. The first
-    reviewer's connectivity script, run again on draft 2: 67 nets, each in one piece, no
-    two nets touching.
+    reviewer's connectivity script, run again on draft 2: every net in one piece, no two
+    nets touching (65 nets by the second review's own rebuild).
 - Both files are generated. In `pcb/bench-port/`: `python3 gen.py bench-port.kicad_sch`,
   then `kicad-cli sch export netlist --format kicadsexpr bench-port.kicad_sch -o net.net`,
   then `python3 board.py net.net bench-port.kicad_pcb`. Edit the scripts, not the files;
@@ -251,8 +256,8 @@ outline round the -48 V corner on both sides.
 - Not done in draft 2, from the reviews (`notes/2026-12-10a`): strain-relief holes at J3,
   a second ground pin on J11, ground posts for clips, 10 kohm in series to J9, a
   capacitor footprint across SW2, a parking pin for JP6, unpopulated protection
-  footprints on the pair (rule 6 of `BENCH-V2.md` 4.4 stands), the 5V track to the bias
-  resistors (it runs up the right-hand edge).
+  footprints on the pair (rule 6 of `BENCH-V2.md` 4.4 stands), the supply tracks along
+  the board edges (5V down the left edge, 3V3 down the right).
 - The screw-terminal footprint is still Phoenix MKDS; the parts in section 6 are MKDSN
   (same holes and pitch, body 8.1 mm with the pin row centred), and KiCad's library has
   no MKDSN footprint. The silkscreen says on which side the wires enter (the board
