@@ -235,11 +235,13 @@ outline round the -48 V corner on both sides.
     The feed return joins the plane on purpose: a 1.5 mm spur from D2's cathode to four
     1.0/0.5 mm vias just outside the corner. 513 mm of 3624 mm of track is on the
     bottom, the longest straight piece 15 mm.
-  - **Receiver**: AP, AN, BP, BN are 30, 52, 47 and 47 mm. Other nets pay to come within
+  - **Receiver**: AP, AN, BP, BN are 30, 52, 47 and 47 mm; 21.6 mm of BP is on the
+    bottom layer, against the rule (found by the simplicity pass, `notes/2026-12-10c`). Other nets pay to come within
     2.5 mm of them and within 1.3 mm of RX0 and RX1: RX1 and RX0 no longer run beside AN
     and BN at all, nor RX1 beside the UART pins (6 mm at 2.5 mm is left). The price is
     length: RX0 and RX1 are about 240 mm each, round the outside of the resistor groups.
-  - **Room**: JP1/JP2 are 7.6 mm from the nearest socketed resistor pad, J5 7.6 mm; C2
+  - **Room**: JP2 and J5 are 7.6 mm from the nearest socketed resistor pad, but JP1 is
+    only 4.58 mm from R6's pad and 6.35 mm from R8's (same pass; not fixed); C2
     and C5 sit 5.1 mm from their chips' supply pins and C3 stands upright beside U2,
     clear of R36 and R37 (the KEMET body can be 3.2 mm thick).
   - **Silkscreen**: every connector and jumper carries its reference (J1, J3 to J12,

@@ -23,3 +23,26 @@ Result: 0 unrouted, `N48` on the top layer only, rule check without errors, 112 
 513 of 3624 mm of track on the bottom. Not done: see `BENCH-PCB.md` section 5. Open: a
 pass over the routing for simplicity (owner's request, same day), and a review of
 draft 3.
+
+## Later the same day: a pass for simple routing (fresh agent, scratch copies only)
+
+Its figures are from its own scripts over the board files; its reproduction of draft 3
+gave the same 3624 mm / 513 mm bottom / 112 vias. Nothing of it is applied yet.
+
+- Two claims above were wrong: JP1 pin 1 is 4.58 mm from R6's socketed pad and pin 3
+  6.35 mm from R8's (not 7.6 mm), and BP has 21.6 mm on the bottom layer.
+  `BENCH-PCB.md` section 5 is corrected.
+- About four fifths of the copper is fixed by placement. RX0 and RX1 are about 230 mm
+  even with the nearness penalty off: their Pico pins are in the far left column.
+- Placement only, documented pins (J10 to the top between R1/R2 and the receiver, R1/R2
+  turned, JP1 and JP2 in one column, J9 lying flat under U2, pair and supplies routed
+  before RX, receiver nodes top only): 3265 mm, 345 mm on the bottom, 91 vias; both
+  misses repaired; rule check as draft 3. One figure worse: RX1 runs 39 mm at 2.54 mm
+  from UART_TX.
+- The same plus moving six Pico pins to the right-hand column (EN1# GP22, EN0# GP21,
+  RX1 GP17, RX0 GP16, DE GP19, D GP18; pairs stay adjacent but their order reverses):
+  2959 mm, 222 mm on the bottom, 64 vias, one pour piece, no RX run beside a UART pin.
+  Needs the owner's yes (net table, firmware pins).
+- The penalty costs 182 mm and 9 vias on draft 3; the agent would keep it but stop the
+  four receiver nodes penalising each other. Hand-drawn supply trunks: not worth it.
+- Not checked by it: fit of the moved parts on a 1:1 print, probe room at the flat J9.
