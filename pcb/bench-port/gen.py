@@ -90,8 +90,9 @@ def conn(ref,val,x,y,nets,screw=False):
 
 # ---------------- Pico
 text('PICO 2 W (in two 1x20 sockets)',25,30)
-spare={12:'GP9',14:'GP10',15:'GP11',16:'GP12',17:'GP13',19:'GP14',20:'GP15',21:'GP16',22:'GP17',24:'GP18',25:'GP19',26:'GP20',27:'GP21',29:'GP22',31:'GP26',32:'GP27',34:'GP28'}
-pn={1:'UART_TX',2:'UART_RX',4:'EN1#',5:'EN0#',6:'RX1',7:'RX0',9:'LED1',10:'DE',11:'D',30:'RUN',33:'AGND',35:None,36:'3V3',37:'3V3_EN',39:None,40:'5V'}
+spare={4:'GP2',5:'GP3',6:'GP4',7:'GP5',10:'GP7',11:'GP8',12:'GP9',14:'GP10',15:'GP11',16:'GP12',17:'GP13',19:'GP14',20:'GP15',26:'GP20',31:'GP26',32:'GP27',34:'GP28'}
+# draft 4: the six port signals are on the Pico's right-hand column (GP16-GP19, GP21, GP22), next to the chips
+pn={1:'UART_TX',2:'UART_RX',29:'EN1#',27:'EN0#',22:'RX1',21:'RX0',9:'LED1',25:'DE',24:'D',30:'RUN',33:'AGND',35:None,36:'3V3',37:'3V3_EN',39:None,40:'5V'}
 pn.update(spare)
 for g in (3,8,13,18,23,28,38): pn[g]='GND'
 place('MCU_Module','RaspberryPi_Pico','A1','Pico 2 W',70,85,{str(k):v for k,v in pn.items()},fp='Module:RaspberryPi_Pico_Common_THT')
@@ -166,7 +167,7 @@ for i in range(6):
     place('Mechanical','MountingHole',f'H{i+1}','M3' if i<4 else 'cable tie',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3' if i<4 else 'MountingHole:MountingHole_2.7mm_M2.5')
 ls='\n'.join(sx.dump(v,1) for v in libsyms.values())
 open(OUT,'w').write(f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A3")
- (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 3") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 3 after two rounds of review on 2026-12-10: not ordered"))
+ (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 4") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 4 after two rounds of review and a routing pass on 2026-12-10: not ordered"))
  (lib_symbols
 {ls}
  )

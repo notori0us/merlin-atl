@@ -4,17 +4,17 @@ from collections import defaultdict
 NET=sys.argv[1]; OUT=sys.argv[2]
 G=2.54; P=1.27
 W,H=50*G,40*G                       # board size
-REV='draft 3   2026-12-10'
+REV='draft 4   2026-12-10'
 mm=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(mm(x),mm(y))
 # ---- placement: ref -> (x,y in units of 2.54, rotation). Resistor rows are 2 units apart.
 XU,Y0=39,10.5                       # U2 pin 1; its resistors sit left (U2a) and right (U2b) of it
 XL,XR=XU-2,XU+5
 PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(13,3,0),
- 'U1':(18,4,0),'C2':(21,2,0),'R1':(23,4,0),'R2':(23,6,0),'R3':(23,8,0),'R4':(23,10,0),'R5':(23,12,0),'R6':(23,14,0),
- 'JP1':(28.5,15,0),'JP2':(30,15,0),
+ 'U1':(18,4,0),'C2':(21,2,0),'R1':(27,4,180),'R2':(27,6,180),'R3':(23,8,0),'R4':(23,10,0),'R5':(23,12,0),'R6':(23,14,0),
+ 'JP1':(30,13,0),'JP2':(30,17,0),'J10':(30,4,0),
  'U4':(18,19,0),'C5':(21,17,0),'R8':(23,19,0),'R7':(23,21,0),'R9':(23,23,0),
  'R10':(23,25.5,0),'R11':(23,27.5,0),'JP5':(29,25,0),'R12':(23,29.5,0),'R13':(23,31.5,0),'JP6':(29,28,0),'C1':(24,33.5,0),'JP7':(29,32,0),
- 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+1.5,Y0+6,0),
+ 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+float(os.environ.get('J9X','-0.5')),Y0+float(os.environ.get('J9Y','4.5')),int(os.environ.get('J9R','90'))),
  'R25':(XL-4,Y0+.5,0),'R26':(XL,Y0-1.5,180),'R27':(XL,Y0-3.5,180),'R28':(XL,Y0-5.5,180),'R29':(XL-4,Y0-7.5,0),
  'R20':(XL-4,Y0+2.5,0),'R21':(XL,Y0+4.5,180),'R22':(XL,Y0+6.5,180),'R23':(XL,Y0+8.5,180),'R24':(XL-4,Y0+10.5,0),'R40':(XL-4,Y0+12.5,0),
  'R35':(XR+4,Y0+1.5,180),'R36':(XR,Y0-.5,0),'R37':(XR,Y0-2.5,0),'R38':(XR,Y0-4.5,0),'R39':(XR+4,Y0-6.5,180),
@@ -22,7 +22,7 @@ PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(13,3,0),
  'J5':(33.5,25.5,0),'R14':(40.5,25.5,180),'R15':(40.5,27.5,180),
  'J1':(35,34.5,0),'J3':(43,37,0),'D2':(41,32,270),'R17':(43,30,270),'LED2':(43,28,0),
  'J4':(23,37,0),'J11':(19,30,0),'J8':(14,27,0),
- 'SW2':(5,27,0),'R16':(8,30,0),'LED1':(9,33,0),'J6':(3,31,0),'J10':(6,33,0),
+ 'SW2':(5,27,0),'R16':(8,30,0),'LED1':(9,33,0),'J6':(3,31,0),
  'H1':(2,2,0),'H2':(48,2,0),'H3':(2,38,0),'H4':(48,38,0),'H5':(47.5,33,0),'H6':(47.5,35.5,0)}   # H5, H6: cable-tie holes for the feed wires
 # ---- the feed corner is drawn by hand, top layer only: net, width, points in mm
 MAN=[('GND',1.5,[(114.30,93.98),(114.30,81.28),(95.25,81.28)]),   # J3 "+" up, under R17, through D2 cathode, to above jack pin 6
@@ -40,6 +40,7 @@ JACKRECT=(84.6,83,102.6,H)          # the part of KEEP where the jack's own nets
 HOLE_R=3.3                          # no copper within this radius of a mounting hole centre
 GPEN=float(os.environ.get('GPEN','8'))
 GUARD={'AP':2,'AN':2,'BP':2,'BN':2,'RX0':1,'RX1':1}   # other nets pay to run within this many grid steps of these
+TOPONLY={'AP','AN','BP','BN'}       # the receiver nodes stay on the top layer
 WIDTH={'W1':0.4,'W2':0.4,'5V':0.8,'3V3':0.8}
 t=sx.parse(open(NET).read())
 comps={}
@@ -160,6 +161,7 @@ for (ci,cj),n in center.items():
     own[0][ci][cj]=own[1][ci][cj]=n
 segs=[]; vias=[]
 def usable(l,i,j,n,hw):
+    if l==1 and n in TOPONLY: return False
     o=own[l][i][j]
     if not(o is FREE or o==n): return False
     z=zmask[i][j]
@@ -184,7 +186,7 @@ def search(n,tree,todo,hw):
             if not(0<=a<NX and 0<=c<NY) or not usable(l,a,c,n,hw): continue
             cost=(1.0 if l==0 else BCOST)+(0.4 if k not in (4,k2) else 0)     # bottom layer is the ground plane: short hops only
             g_=gpen[l][a][c]
-            if g_ and g_!=n: cost+=GPEN
+            if g_ and g_!=n and not (n in TOPONLY and g_ in TOPONLY): cost+=GPEN   # the four nodes do not pay beside each other
             if own[l][a][c] is FREE and any(own[l][a+e][c+f] not in (FREE,n,BLK,'N48~') for e,f in DIRS if 0<=a+e<NX and 0<=c+f<NY): cost+=0.6
             t2=(l,a,c,k2)
             if d+cost<dist.get(t2,1e9): dist[t2]=d+cost; prev[t2]=s; heapq.heappush(pq,(d+cost,t2))
@@ -230,7 +232,7 @@ def route(n,width,only=None):
     return fails
 # GND is not routed: the pours carry it, the feed return is drawn by hand. GNDTRACK lists pads the pours miss.
 GNDTRACK=[]
-first=os.environ.get('FIRST','AP AN BN BP RX0 RX1 W1 W2 5V 3V3').split()
+first=os.environ.get('FIRST','AP AN BN BP W1 W2 5V 3V3 RX0 RX1').split()
 order=first+sorted([n for n in nets if n not in first and n not in MANNETS and n!='GND'],key=lambda n:sum(1 for p in pads if p[0]==n))
 fails=sum(route(n,WIDTH.get(n,0.3)) for n in order)
 if GNDTRACK: fails+=route('GND',0.5,only=[(round(x/P),round(y/P)) for x,y in GNDTRACK])
@@ -288,12 +290,14 @@ U(3,39.3,'MERLIN bench station port   '+REV,1.2)
 U(24.5,39.3,'[ ] A   [ ] B (jack only)',1.0)
 U(20.4,3.1,'U1 74ACT244',0.9,just='r'); U(20.4,18.1,'U4 HVD1785',0.9,just='r'); U(XU+2.2,Y0-1.1,'U2 LM393',0.9,just='r')
 U(24.5,2.2,'DRIVER 1',1.0); U(24.5,17.2,'DRIVER 2',1.0); U(18,24.6,'PAIR',1.0); U(XU+1.5,2.2,'RECEIVE',1.0,just='c')
-U(29.25,13.27,'DRIVER SELECT',0.8,just='c'); U(28.5,13.75,'JP1',0.8,just='c'); U(30,13.75,'JP2',0.8,just='c'); U(28.5,14.2,'W1',0.8,just='c'); U(30,14.2,'W2',0.8,just='c')
-U(30.6,15.2,'U1',0.8); U(30.6,16.2,'pair',0.8); U(30.6,17.2,'U4',0.8); U(29.25,18.2,'S1: caps at U1',0.8,just='c')
+U(30,11.9,'DRIVER SELECT',0.8,just='c'); U(29.4,14.15,'JP1 W1',0.8,just='r'); U(29.4,18.15,'JP2 W2',0.8,just='r')
+
+for y_ in (13,17): U(30.6,y_+.2,'U1',0.8); U(30.6,y_+1.2,'pair',0.8); U(30.6,y_+2.2,'U4',0.8)
+U(30,20.3,'S1: caps at U1',0.8,just='c')
 U(29.6,24.4,'JP5 TERM',0.8); U(29.6,25.7,'S1: on',0.8)
 U(29.6,27.4,'JP6 DUMMY',0.8); U(29.6,28.7,'on: no set',0.8); U(29.6,29.7,'OFF WITH A SET',0.8); U(29.6,30.3,'(park here)',0.8)
 U(29.6,31.4,'JP7 C1 2n2',0.8); U(29.6,32.7,'S1: on',0.8)
-U(XU+1.5,Y0+11.2,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+11.8,'x10 probe',0.8,just='c')
+U(XU+1.5,Y0+8.2,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+8.8,'x10 probe',0.8,just='c')
 U(5,25.5,'RESET',0.9); U(8.5,3.3,'PICO 2 W   USB end',0.9,just='c')
 for i,s_ in enumerate('4578'): U(23+2*i,34.6,s_,1.0,just='c')
 U(21.6,36.2,'J4 AUDIO',0.9,just='r'); U(21.6,36.9,'entry at',0.8,just='r'); U(21.6,37.5,'the edge',0.8,just='r')
@@ -316,11 +320,13 @@ for fp in b.GetFootprints():
         x,y=padpos[(r,'1')]
         if r in ('J12','J7'): silk(NAME[r],x+(-1.5 if r=='J12' else 1.5),y-1.6,0.8,just='r' if r=='J12' else 'l')
         elif r=='J5': silk(NAME[r],x-0.9,y-2.1,0.8)
+        elif r=='J9': silk(NAME[r],x+5.08,y+4.6,0.8,just='c')
         else: silk(NAME[r],x,y-2.1,0.8,just='c')
         for p in fp.Pads():
             x,y=padpos[(r,p.GetNumber())]; nn=padnet.get((r,p.GetNumber()),'')
             lab=SHORT.get(nn,nn)
-            if SIDE[r]=='l': silk(lab,x-1.5,y+0.4,0.8,just='r')
+            if r=='J9': silk(lab,x+0.4,y+1.4,0.8,just='r',rot=90)      # J9 lies flat: names below the pins, reading upward
+            elif SIDE[r]=='l': silk(lab,x-1.5,y+0.4,0.8,just='r')
             else: silk(lab,x+1.5,y+0.4,0.8)
     if r[0] in 'RD':
         fp.Reference().SetVisible(False)
