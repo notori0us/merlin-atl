@@ -243,7 +243,7 @@ outline round the -48 V corner on both sides.
   - **Ground**: poured on the bottom only, in one piece. 238 mm of 2963 mm of track is
     on the bottom (240 of 2978 mm in draft 6), the longest straight piece 14 mm; 67 vias. EN1# has 15 mm on the
     bottom (draft 4: 27 mm, 19 mm of it in one piece beside Pico pin 23).
-  - **Receiver**: AP, AN, BP, BN are 27, 38, 33 and 36 mm, top layer only. No RX track
+  - **Receiver**: AP, AN, BP, BN are 27, 43, 34 and 41 mm, top layer only. No RX track
     runs beside AN, BN or a UART pin within 2.6 mm. RX0 and RX1 are 184 and 166 mm.
     J9 lies flat 15.2 mm below U2's pin row, between the unsocketed 1 Mohm resistors.
   - **Placement** otherwise as draft 4: J10 at the top between driver 1's resistors and
