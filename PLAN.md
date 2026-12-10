@@ -169,3 +169,10 @@ Newest last; append one line per session or milestone.
   sets, audio, one SIP line. Order of work: scope-drive test, one breadboard port on a
   Pico without audio, then a two-port PCB. New tools `atl_frames.py` (offline, checked)
   and `drive_atl.py` (loopback only, not yet run on the device).
+- 2026-12-09 (on sagitta, no bench work): products stated by Chris (ten-port mini 410
+  with SIP lines; a one or two port console adapter for a BIS-34D, no display at first).
+  Bench goals set and the driven-set bench redesigned as `BENCH-V2.md` with its shopping
+  list `BENCH-V2-PARTS.md`: the AD3 scope-drive step dropped, first polls at the normal
+  level, new receiver and feed, firmware in stages with ten-slot timing; every step
+  checked by Gemini 4 Neon (`notes/2026-12-09a`). Nothing ordered. Repository published
+  to a private GitHub remote. The phases table and "Next" above are not yet revised.

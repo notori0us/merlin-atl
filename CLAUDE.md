@@ -5,11 +5,16 @@ the control unit (analog voice, digital signalling on a separate control pair), 
 Chris's bench. Goal: a set emulator and a "mini Merlin" control unit, long term as a
 custom PCB. "Merlin" here always means this, not Asuswrt-Merlin.
 
-This folder on lyra is the working copy and the authority. It is a local git repository
-(since 2026-12-07, no remote) for the documents, tools and decoded captures; the raw
-captures and audio are too big for git (`.gitignore`) and exist only in the folder and
-in the snapshot on sagitta (`~/workspace/merlin-atl`, a plain copy, last
-refreshed 2026-12-09). Commit when Chris asks or at the end of a session's write-up.
+This folder on lyra is the working copy and the authority. It is a git repository
+(since 2026-12-07) for the documents, tools and decoded captures, with a private remote
+on GitHub since 2026-12-09: `git@github.com:notori0us/merlin-atl.git` (private; the
+public sibling is `notori0us/merlin-emu`). The remote was created from the checkout on
+sagitta (`~/workspace/merlin-atl`), which pushed `main`; lyra gets it with
+`git remote add origin <that URL>` and `git pull origin main`, until then lyra lacks the
+commits made on sagitta on 2026-12-09. The raw captures and audio are too big for git
+(`.gitignore`) and exist only in the folder on lyra and in the copy on sagitta (last
+refreshed 2026-12-09 00:14). Commit when Chris asks or at the end of a session's
+write-up; push to the remote with it.
 
 ## Read first
 
@@ -26,8 +31,9 @@ One subject per document; each fact has one home and the others link to it.
 | Plan, progress, next steps | `PLAN.md` |
 | The software emulators: how to run them, what is modelled, what is chosen, replay results | `emu/README.md`; scoreboard `emu/REPLAY-SCORE.md` |
 | The brief the emulators were built from (2026-12-07) | `EMULATOR-PLAN.md` |
-| Agent drafts, unreviewed: driving a set from the AD3 (nothing agreed); faceplate pictures | `DRIVE-AD3-DRAFT.md`; `faceplates/` (pictures only, no README was written) |
-| The breadboard station port on a Pico 2 W (agent draft, revised after an agent review on 2026-12-08, not agreed), its review and its parts list | `BENCH-PORT-DRAFT.md`; `notes/2026-12-08b_bench-port-draft_review.md`; `BENCH-PORT-PARTS.md` (section 0 is the order) |
+| **The driven-set bench as planned now** (2026-12-09): the two products, bench goals, circuit, sittings and rungs, firmware plan, what the bench hands to the PCB; its shopping list; the outside checks by Gemini 4 Neon | `BENCH-V2.md`; `BENCH-V2-PARTS.md`; `notes/2026-12-09a_bench-v2_neon-checks.md` |
+| Agent drafts, unreviewed: driving a set from the AD3 (dropped as a step on 2026-12-09, `BENCH-V2.md` section 3; `tools/drive_atl.py` with it); faceplate pictures | `DRIVE-AD3-DRAFT.md`; `faceplates/` (pictures only, no README was written; not in git) |
+| The first draft of the breadboard station port (agent draft of 2026-12-08, replaced by `BENCH-V2.md` where the two differ; its send-level arithmetic and old fault table are still the reference), its review and its parts list (replaced by `BENCH-V2-PARTS.md`) | `BENCH-PORT-DRAFT.md`; `notes/2026-12-08b_bench-port-draft_review.md`; `BENCH-PORT-PARTS.md` (section 0 is the order) |
 | Pins, levels, frame, CRC, start-up, lamp addresses and values, address 18, alert codes, key codes | `PROTOCOL.md` |
 | What the 410 does: the model, rules R1-R11, each feature in a few lines | `BEHAVIOUR.md` |
 | Word-by-word sequences and timings behind a behaviour (the knowledge bank) | `BEHAVIOUR-SEQUENCES.md`, same section letters |
@@ -65,6 +71,13 @@ Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`
 - Direction (Chris, 2026-12-07): emulate the 410 first, SIP for the outside lines;
   Merlin sets as SIP phones are parked. Audio is switched fully in
   software, a codec per station port (D-23, decided 2026-12-07). End goals: `PLAN.md`.
+- Products (Chris, 2026-12-09): a ten-port mini 410 with SIP outside lines over one
+  Ethernet port, and a one or two port console adapter that drives a BIS-34D as a
+  smart-home console (no display in the first version). The bench that serves both is
+  designed in `BENCH-V2.md`: one breadboard station port on a Pico 2 W. Nothing is
+  ordered beyond the two Picos, nothing is agreed as a hookup, and the documents that
+  predate it (`PLAN.md` phases, `DESIGN.md`, `BENCH.md` rule 2, `OPEN.md` D-1 to D-3)
+  have not been brought in line yet.
 - No hardware has been built yet. Software: a sound synthesiser
   (`tools/synth_sounds.py`) and, since 2026-12-08, the emulators in `emu/`: a control
   unit core and on-screen sets that exchange only the real words, and a harness that
