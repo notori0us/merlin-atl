@@ -1,6 +1,6 @@
 # 2026-12-10a: bench port board, draft 1: two outside reviews and a rule-list check
 
-Session on sagitta, no bench work, nothing ordered, no project file changed. Draft 1 of
+Session on sagitta, no bench work, nothing ordered. The reviews changed no project file; the fixes that followed are in section 1b. Draft 1 of
 the board (`pcb/bench-port/`, commit f4d5e89) was reviewed three ways:
 
 1. **Mechanical review by a fresh agent** (Claude, no part in the layout): the board file
@@ -87,6 +87,39 @@ KiCad's own rule check and the 3D view (no KiCad on sagitta); part heights; stoc
 lifecycle of the section 6 parts (distributor pages refused the fetch; snippets disagree
 on whether 54602-908LF is active); schematic against board (board was checked against the
 document only).
+
+## 1b. What was done with the findings (same day, on sagitta)
+
+Chris: "fix all of those in the scripts". KiCad 10.0.8 was installed on sagitta for it
+(`apt`, with the footprint and symbol libraries). `gen.py` and `board.py` were changed and
+rerun; the result is draft 2 (`BENCH-PCB.md` section 5 has the figures).
+
+| Finding | Done in draft 2 |
+|---|---|
+| 1 pour near `N48` | no pour in the whole feed corner; nearest pour over 3 mm; the script's check now measures `N48` pads, tracks and pours |
+| 2 `N48` on the bottom | drawn by hand on the top layer only, 1.0 mm; nothing crosses it on either layer |
+| 3 thin feed return | 1.5 mm from J3 past D2 to above jack pin 6, 0.8 mm into the pin |
+| 4 LED2 at -48 V | order is now GND, LED2, R17, `N48` (C9) |
+| 5 silkscreen | pin names at every header, defaults at the jumpers, part names beside the parts, chip names, warnings, zone outline on both sides |
+| 6 J10 | 5V, GND, 3V3, GND (C8) |
+| 7 100 nF footprint | 2.5 mm pitch |
+| 8 decoupling | capacitors 3.8 mm from the supply pins, C4 at Pico pin 40, supplies 0.8 mm |
+| 9 ground | bottom layer is the plane (2 pieces, longest foreign run 13 mm), 92 stitching vias |
+| 10 receiver nodes | U2 between its resistors, J9 below it; 30 to 55 mm of copper per node, top layer only. No series resistors to J9 |
+| 11 rows, DE detour | all resistor rows 5.08 mm apart; DE is 109 mm of track for four pads (Pico, U4, R9, J8) that need about 100 mm by the shortest right-angle path, so the detour is gone |
+| 12 screw terminals | footprint unchanged (KiCad has no MKDSN); the entry side is printed |
+| 13 mounting holes | 5 mm in, no copper within 3.3 mm |
+| 14 J5 | 11 mm from the nearest jumper, 19 mm from jack pin 3 |
+| driver selectors | JP1 and JP2 are three-pin selectors, JP3 and JP4 are gone (C7) |
+
+Not done: the list in `BENCH-PCB.md` section 5 ("Not done in draft 2"). The owner's yes
+to C3 to C6 and the question of protection footprints stay open.
+
+Checks on draft 2: KiCad's design-rule check (no errors, nothing unconnected); the first
+reviewer's connectivity and clearance scripts run again on the new file, after a change
+to make them accept parts turned by 180 degrees (67 nets, each in one piece, none
+touching; smallest gaps: track to pad 0.27 mm, pad to via 0.34 mm, track to track
+0.47 mm). Draft 2 has not been reviewed by a second model or by a person.
 
 ## 2. Neon's reply as received
 

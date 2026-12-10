@@ -62,7 +62,8 @@ def place(lib,name,ref,val,x,y,nets,r=0,units=(1,),fp='',unitpos=None,stub=2.54)
  (property "Description" "" (at {ux:.2f} {uy:.2f} 0) (effects (font (size 1.27 1.27)) {hide}))
  {' '.join(pinl)}
  (instances (project "bench-port" (path "/{ROOT}" (reference {q(ref)}) (unit {u})))))''')
-FP=dict(R='Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal',C='Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm',
+FP=dict(R='Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal',C='Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm',C5mm='Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm',
+ JP3='Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',
  CP='Capacitor_THT:CP_Radial_D5.0mm_P2.00mm',LED='LED_THT:LED_D5.0mm',D='Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal',
  JP='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',SW='Button_Switch_THT:SW_PUSH_6mm')
 class Block:
@@ -72,7 +73,8 @@ class Block:
         c,r=s.i%s.cols,s.i//s.cols; s.i+=1
         return s.x+c*s.pitch, s.y+r*10.16
     def R(s,ref,val,a,b): place('Device','R',ref,val,*s.pos(),{'1':a,'2':b},r=90,fp=FP['R'])
-    def C(s,ref,val,a,b,pol=False): place('Device','C_Polarized' if pol else 'C',ref,val,*s.pos(),{'1':a,'2':b},r=90,fp=FP['CP' if pol else 'C'])
+    def C(s,ref,val,a,b,pol=False,fp=None): place('Device','C_Polarized' if pol else 'C',ref,val,*s.pos(),{'1':a,'2':b},r=90,fp=FP[fp or ('CP' if pol else 'C')])
+    def SEL(s,ref,val,a,c,b_): place('Jumper','Jumper_3_Bridged12',ref,val,*s.pos(),{'1':a,'2':c,'3':b_},fp=FP['JP3'])
     def JP(s,ref,val,a,b,closed=True): place('Jumper','Jumper_2_Bridged' if closed else 'Jumper_2_Open',ref,val,*s.pos(),{'1':a,'2':b},fp=FP['JP'])
     def LED(s,ref,val,k,a): place('Device','LED',ref,val,*s.pos(),{'1':k,'2':a},fp=FP['LED'])
     def D(s,ref,val,k,a): place('Diode','1N4001',ref,val,*s.pos(),{'1':k,'2':a},fp=FP['D'])
@@ -99,10 +101,10 @@ b.R('R16','1k','LED1','LED1_A'); b.LED('LED1','status','GND','LED1_A'); b.C('C4'
 conn('J6','UART',30,215,['UART_TX','UART_RX','GND'])
 conn('J12','Pico pins 1-20',62,255,[pn[k] for k in range(1,21)])
 conn('J7','Pico pins 40-21',88,255,[pn[k] for k in range(40,20,-1)])
-conn('J10','supplies',30,240,['5V','3V3','GND','GND'])
+conn('J10','supplies',30,240,['5V','GND','3V3','GND'])
 
 # ---------------- driver 1
-text('SEND, DRIVER 1: U1 SN74ACT244N (socket). JP1 + JP2 on = driver 1 in use',140,30)
+text('SEND, DRIVER 1: U1 SN74ACT244N (socket). JP1 and JP2 choose the driver: 1-2 = U1, 2-3 = U4',140,30)
 u1={1:'EN1#',19:'EN0#',2:'5V',4:'5V',11:'5V',13:'5V',6:'GND',8:'GND',15:'GND',17:'GND',
     18:'Y1H',16:'Y1H',14:'Y1L',12:'Y1L',9:'Y2H',7:'Y2H',5:'Y2L',3:'Y2L',20:'5V',10:'GND'}
 place('74xx','74HCT244','U1','SN74ACT244N',165,65,{str(k):v for k,v in u1.items()},fp='Package_DIP:DIP-20_W7.62mm_Socket')
@@ -110,30 +112,29 @@ b=Block('',215,45,cols=2)
 b.R('R1','4k7','3V3','EN1#'); b.R('R2','4k7','3V3','EN0#')
 b.R('R3','180 Ru1 (socket)','Y1H','U1W1'); b.R('R4','150 Rd2 (socket)','Y1L','U1W2')
 b.R('R5','180 Ru2 (socket)','Y2H','U1W2'); b.R('R6','150 Rd1 (socket)','Y2L','U1W1')
-b.JP('JP1','U1 to W1','U1W1','W1'); b.JP('JP2','U1 to W2','U1W2','W2')
+b.SEL('JP1','W1: U1 | pair | U4','U1W1','W1','U4W1'); b.SEL('JP2','W2: U1 | pair | U4','U1W2','W2','U4W2')
 b.C('C2','100n','5V','GND')
 
 # ---------------- driver 2
-text('SEND, DRIVER 2: U4 SN65HVD1785P (socket). JP3 + JP4 on = driver 2. Never both.',140,110)
+text('SEND, DRIVER 2: U4 SN65HVD1785P (socket). Chosen on JP1 and JP2 (position 2-3)',140,110)
 place('Interface_UART','SN65HVD1780','U4','SN65HVD1785P',165,135,{'1':'U4_R','2':'5V','3':'DE','4':'D','5':'GND','6':'U4_A','7':'U4_B','8':'5V'},fp='Package_DIP:DIP-8_W7.62mm_Socket')
 b=Block('',215,125,cols=2)
 b.R('R7','150 Ra (socket)','U4_A','U4W1'); b.R('R8','150 Rbb (socket)','U4_B','U4W2')
-b.JP('JP3','U4 to W1','U4W1','W1',closed=False); b.JP('JP4','U4 to W2','U4W2','W2',closed=False)
 b.R('R9','4k7','DE','GND'); b.C('C5','100n','5V','GND')
 
 # ---------------- pair
 b=Block('THE PAIR: termination, dummy set, edge capacitor, bias. No clamp diodes.',160,175,cols=3,pitch=50)
 b.R('R10','150 Rt1','W1','RT_M'); b.R('R11','150 Rt2','RT_M','RT_J'); b.JP('JP5','termination','RT_J','W2')
 b.R('R12','150 dummy','W1','DM_M'); b.R('R13','150 dummy','DM_M','DM_J'); b.JP('JP6','dummy set: OFF with a set','DM_J','W2')
-b.C('C1','2n2 C0G','W1','C1_J'); b.JP('JP7','edge capacitor','C1_J','W2'); b.skip()
+b.C('C1','2n2 C0G','W1','C1_J',fp='C5mm'); b.JP('JP7','edge capacitor','C1_J','W2'); b.skip()
 b.R('R14','120k Rb1 (socket)','5V','W1'); b.R('R15','120k Rb2 (socket)','5V','W2')
 
 # ---------------- jack and feed
-text('STATION JACK and FEED ENTRY. N48 = -48 V: jack pin 3, J3, D2, LED2 only',140,225)
+text('STATION JACK and FEED ENTRY. N48 = -48 V: jack pin 3, J3, D2, R17 only',140,225)
 place('Connector','8P8C','J1','station jack, unshielded',165,255,{'1':'W1','2':'W2','3':'N48','4':'A4','5':'A5','6':'GND','7':'A7','8':'A8'},fp='Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal')
 conn('J3','FEED: 1 = pin 6 (+), 2 = pin 3 (-48 V)',225,245,['GND','N48'],screw=True)
 b=Block('',290,240,cols=1)
-b.D('D2','1N4007','GND','N48'); b.R('R17','22k','GND','LED2_A'); b.LED('LED2','feed live','N48','LED2_A')
+b.D('D2','1N4007','GND','N48'); b.LED('LED2','feed live','LED2_K','GND'); b.R('R17','22k','LED2_K','N48')
 conn('J4','audio pairs',225,270,['A4','A5','A7','A8'],screw=True)
 
 # ---------------- receive
@@ -165,7 +166,7 @@ for i in range(4):
     place('Mechanical','MountingHole',f'H{i+1}','M3',150+i*12,285,{},fp='MountingHole:MountingHole_3.2mm_M3')
 ls='\n'.join(sx.dump(v,1) for v in libsyms.values())
 open(OUT,'w').write(f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A3")
- (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 1") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT: not reviewed, nothing ordered"))
+ (title_block (title "MERLIN bench station port") (date "2026-12-10") (rev "draft 2") (comment 1 "Generated from BENCH-PCB.md; nets joined by label") (comment 2 "DRAFT 2 after the reviews of 2026-12-10: not ordered"))
  (lib_symbols
 {ls}
  )
