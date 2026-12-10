@@ -5,8 +5,10 @@ by Gemini 4 Neon (`notes/2026-12-10a_bench-pcb-draft1_reviews.md`,
 `notes/2026-12-10b_bench-pcb-draft2_reviews.md`); draft 3 fixed the draft 2 findings and
 got a pass for simple routing (`notes/2026-12-10c_bench-pcb-draft3.md`); draft 4 is that
 pass applied, with six Pico pins moved (C12, `notes/2026-12-10d_bench-pcb-draft4.md`).
-Draft 4 has not had the two reviews, has not been looked at by a person in KiCad, and
-nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+Draft 4 was reviewed the same two ways (`notes/2026-12-10e_bench-pcb-draft4_reviews.md`):
+no wrong connection and its figures hold, but the tie holes at J3 are not usable where
+they are and J9 is too close to U2, among smaller findings, none fixed yet. It has not
+been looked at by a person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -236,7 +238,8 @@ outline round the -48 V corner on both sides.
     out. No ground pour in the corner.
   - **Clearances to `N48`**: 1.04 and 1.34 mm to the jack's four neighbouring pads,
     1.59 to 1.94 mm to the tracks leaving pins 1, 2, 4 and 5, 2.48 mm between J3's two
-    pads, 2.66 mm or more to everything else.
+    pads, 2.66 mm or more to all other copper. The track passes 0.54 mm from the jack's
+    right peg hole (unplated).
   - **Ground**: poured on the bottom only, in one piece. No top pour, no stitching
     lattice, no pad forced solid. 222 mm of 2959 mm of track is on the bottom, the
     longest straight piece 19 mm; 64 vias (draft 3: 513 of 3624 mm, 112 vias).
