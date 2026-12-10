@@ -4,17 +4,17 @@ from collections import defaultdict
 NET=sys.argv[1]; OUT=sys.argv[2]
 G=2.54; P=1.27
 W,H=50*G,40*G                       # board size
-REV='draft 5   2026-12-10'
+REV='draft 6   2026-12-10'
 mm=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(mm(x),mm(y))
 # ---- placement: ref -> (x,y in units of 2.54, rotation). Resistor rows are 2 units apart.
 XU,Y0=39,10.5                       # U2 pin 1; its resistors sit left (U2a) and right (U2b) of it
 XL,XR=XU-2,XU+5
-PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(13,3,0),
+PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(14.5,3,0),
  'U1':(18,4,0),'C2':(21,2,0),'R1':(27,4,180),'R2':(27,6,180),'R3':(23,8,0),'R4':(23,10,0),'R5':(23,12,0),'R6':(23,14,0),
  'JP1':(30,13,0),'JP2':(30,17,0),'J10':(30,4,0),
  'U4':(18,19,0),'C5':(21,17,0),'R8':(23,19,0),'R7':(23,21,0),'R9':(23,23,0),
  'R10':(23,25.5,0),'R11':(23,27.5,0),'JP5':(29,25,0),'R12':(23,29.5,0),'R13':(23,31.5,0),'JP6':(29,28,0),'C1':(24,33.5,0),'JP7':(29,32,0),
- 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+float(os.environ.get('J9X','-0.5')),Y0+float(os.environ.get('J9Y','7')),int(os.environ.get('J9R','90'))),
+ 'U2':(XU,Y0,0),'C3':(XU+3,Y0-1.5,90),'J9':(XU+float(os.environ.get('J9X','-0.5')),Y0+float(os.environ.get('J9Y','9')),int(os.environ.get('J9R','90'))),
  'R25':(XL-4,Y0+.5,0),'R26':(XL,Y0-1.5,180),'R27':(XL,Y0-3.5,180),'R28':(XL,Y0-5.5,180),'R29':(XL-4,Y0-7.5,0),
  'R20':(XL-4,Y0+2.5,0),'R21':(XL,Y0+4.5,180),'R22':(XL,Y0+6.5,180),'R23':(XL,Y0+8.5,180),'R24':(XL-4,Y0+10.5,0),'R40':(XL-4,Y0+12.5,0),
  'R35':(XR+4,Y0+1.5,180),'R36':(XR,Y0-.5,0),'R37':(XR,Y0-2.5,0),'R38':(XR,Y0-4.5,0),'R39':(XR+4,Y0-6.5,180),
@@ -25,11 +25,11 @@ PL={'J12':(3,5,0),'A1':(5,5,0),'J7':(14,5,0),'C4':(13,3,0),
  'SW2':(5,27,0),'R16':(8,30,0),'LED1':(9,33,0),'J6':(3,31,0),
  'H1':(2,2,0),'H2':(48,2,0),'H3':(2,38,0),'H4':(48,38,0),'H5':(48.8,29.1,0),'H6':(48.8,34.92,0)}   # H5, H6: cable-tie holes for the feed wires
 # ---- the feed corner is drawn by hand, top layer only: net, width, points in mm
-MAN=[('GND',1.5,[(116.84,78.74),(113.03,78.74),(113.03,81.28),(95.25,81.28)]),                 # J3 "+" left, under R17, through D2 cathode, to above jack pin 6
+MAN=[('GND',1.5,[(116.84,78.74),(111.76,78.74),(111.76,81.28),(95.25,81.28)]),                 # J3 "+" left, under R17, through D2 cathode, to above jack pin 6
      ('GND',0.8,[(95.25,81.28),(95.25,85.09)]),                   # down into jack pin 6
      ('GND',0.8,[(114.30,78.74),(114.30,71.12),(111.76,71.12)]),  # LED2 anode
      ('GND',1.5,[(104.14,81.28),(104.14,76.20),(102.87,76.20),(102.87,77.47),(104.14,77.47)]),   # spur out of the corner, through all four vias
-     ('N48',0.8,[(116.84,83.82),(116.84,86.36),(106.68,86.36),(106.68,91.44),(91.44,91.44),(91.44,87.63)]),    # J3 "-48" -> R17 -> D2 anode -> under the jack -> jack pin 3
+     ('N48',0.8,[(116.84,83.82),(116.84,86.36),(106.68,86.36),(106.68,91.44),(102.87,91.44),(102.87,90.17),(96.52,90.17),(96.52,91.44),(91.44,91.44),(91.44,87.63)]),    # J3 "-48" -> R17 -> D2 anode -> under the jack -> jack pin 3
      ('LED2_K',0.5,[(109.22,71.12),(109.22,76.20)])]
 GVIAS=[(104.14,77.47),(104.14,76.20),(102.87,77.47),(102.87,76.20)]   # feed return to the ground plane, 1.0/0.5 mm
 MANNETS={'N48','LED2_K'}            # routed only by hand
@@ -299,17 +299,18 @@ U(XU+1.5,Y0+4.7,'40k nodes:',0.8,just='c'); U(XU+1.5,Y0+5.3,'x10 probe',0.8,just
 U(5,25.5,'RESET',0.9); U(8.5,3.3,'PICO 2 W   USB end',0.9,just='c')
 for i,s_ in enumerate('4578'): U(23+2*i,34.6,s_,1.0,just='c')
 U(21.6,36.2,'J4 AUDIO',0.9,just='r'); U(21.6,36.9,'entry at',0.8,just='r'); U(21.6,37.5,'the edge',0.8,just='r')
-silk('+',122.4,79.0,1.4); silk('-48V',122.4,84.1,0.9)
-silk('J3 FEED',113.2,88.6,0.8); silk('wires at edge',113.2,89.8,0.8)
+silk('+',119.4,74.3,1.4,just='c'); silk('-48V',117.5,87.7,0.9,just='c')
+silk('J3 FEED',112.5,89.3,0.8); silk('wires ->',112.5,90.5,0.8)
 silk('tie',123.95,91.4,0.8,just='c')
 silk('K',106.1,81.6,0.8,just='c')
-silk('+',116.84,75.2,1.4,just='c',back=True); silk('-48V',116.84,87.5,1.0,just='c',back=True); silk('3',91.44,84.6,1.0,just='c',back=True); silk('6=+',95.25,82.3,0.9,just='c',back=True)
-U(34.5,32.3,'1',0.8,just='c'); U(38.5,32.3,'8',0.8,just='c'); U(33.6,31.4,'J1 JACK 3=-48V 6=+',0.8)
-for k_,t_ in enumerate(('LED2 lit:','-48V LIVE','22k+LED2','on 3-6:','not rung','4c')): silk(t_,115.7,69.6+1.1*k_+(0.3 if k_>1 else 0),0.8)
+silk('+',116.84,75.2,1.4,just='c',back=True); silk('-48V',116.84,87.5,1.0,just='c',back=True); silk('3=-48V',91.44,90.2,0.9,just='c',back=True); silk('6=+',95.25,81.6,0.9,just='c',back=True)
+U(34.5,32.3,'1',0.8,just='c'); U(38.5,32.3,'8',0.8,just='c'); U(33.6,31.6,'J1 JACK 3=-48V 6=+',0.8)
+silk('LED2 lit:',115.2,69.5,0.8); silk('-48V LIVE',115.2,70.55,0.8)
+silk('22k+LED2 on pins 3-6:',107.0,63.9,0.8); silk('not for rung 4c',107.0,65.0,0.8)
 silk('K',107.5,71.5,0.9,just='r'); silk('A',113.5,71.5,0.9)
 zone=[(84.6,H-1),(84.6,83),(102.6,83),(102.6,78.5),(106.2,78.5),(106.2,66.5),(W-1,66.5)]
 line(zone); line(zone,back=True)
-silk('-48V ZONE',W-1.5,68.2,1.0,just='r'); silk('-48V ZONE',112,99,1.6,just='c',back=True); silk('-48V',93,95.5,1.2,just='c',back=True)
+silk('-48V ZONE',W-1.5,68.2,1.0,just='r'); silk('-48V ZONE',112,99,1.6,just='c',back=True); pass
 SHORT={'UART_TX':'TX','UART_RX':'RX','3V3_EN':'3VEN','GND':'G','U4_R':'U4R','':'NC'}
 SIDE={'J12':'l','J6':'l','J7':'r','J8':'r','J10':'r','J11':'r','J9':'r','J5':'r'}
 NAME={'J6':'J6 UART','J8':'J8 LOGIC','J10':'J10 SUPPLY','J11':'J11 AUDIO','J9':'J9 RX','J5':'J5 WIRE','J12':'J12','J7':'J7'}
@@ -320,12 +321,12 @@ for fp in b.GetFootprints():
         x,y=padpos[(r,'1')]
         if r in ('J12','J7'): silk(NAME[r],x+(-1.5 if r=='J12' else 1.5),y-1.6,0.8,just='r' if r=='J12' else 'l')
         elif r=='J5': silk(NAME[r],x-0.9,y-2.1,0.8)
-        elif r=='J9': silk(NAME[r],x+5.08,y+4.6,0.8,just='c')
+        elif r=='J9': silk(NAME[r],x+5.08,y+5.3,0.8,just='c')
         else: silk(NAME[r],x,y-2.1,0.8,just='c')
         for p in fp.Pads():
             x,y=padpos[(r,p.GetNumber())]; nn=padnet.get((r,p.GetNumber()),'')
             lab=SHORT.get(nn,nn)
-            if r=='J9': silk(lab,x+0.4,y+1.4,0.8,just='r',rot=90)      # J9 lies flat: names below the pins, reading upward
+            if r=='J9': silk(lab,x,y+2.1,0.8,just='r',rot=90)      # J9 lies flat: names below the pins, reading upward
             elif SIDE[r]=='l': silk(lab,x-1.5,y+0.4,0.8,just='r')
             else: silk(lab,x+1.5,y+0.4,0.8)
     if r[0] in 'RD':
