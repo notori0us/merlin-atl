@@ -1,7 +1,7 @@
 # BENCH-PCB.md: the bench station port as a board
 
-**Status: DRAFT 2026-12-10, written on lyra. Not reviewed, not drawn in KiCad, nothing
-ordered.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+**Status: DRAFT 2026-12-10, written on lyra. Not reviewed, nothing ordered. Schematic
+drawn (section 5), board not laid out.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -156,8 +156,15 @@ Default jumpers for sitting S1: JP1, JP2, JP5, JP6, JP7 on; JP3, JP4 off.
 
 ## 5. Not yet done
 
-- KiCad is not installed on lyra; the drawing has not started.
-- Jack part number not chosen (unshielded, through-hole, 8 positions, standard footprint).
+- Drawn 2026-12-10 as `pcb/bench-port/bench-port.kicad_sch` (KiCad 10.0.8, installed on
+  lyra that day), with a PDF beside it. The file is generated: `python3 gen.py
+  bench-port.kicad_sch` in that folder rebuilds it from the net list in `gen.py`, so
+  edit `gen.py`, not the drawing. Nets are joined by label, not by drawn wires. KiCad's
+  rule check reports no electrical errors, and the exported net list was read against
+  section 3 net by net. Footprints are assigned (all in KiCad's stock libraries); the
+  board layout has not started.
+- The jack footprint assumed is Amphenol 54602-908LF (unshielded, through-hole); the
+  part and its stock are not checked.
 - `BENCH-V2.md` 4.3 and `BENCH-V2-PARTS.md` still name the LM317HVT as U3; it is out of
   stock (2026-12-10). Replacement TL783CKCSE3, fallback DN2540N5-G. Not on this board.
 - A parts list for the board (sockets, headers, jumpers, terminals) follows the drawing.
