@@ -5,8 +5,11 @@ agent and by Gemini 4 Neon (`notes/2026-12-10a`, `b`, `e`, `g`, `h`); draft 3 go
 for simple routing (`c`), draft 4 applied it with six Pico pins moved (C12, `d`), draft 5
 turned J3 to the board edge (C13, `f`). On draft 6 Neon said "ready to order" and the
 agent found no must-fix; draft 7 is draft 6 with their small remaining items
-(`notes/2026-12-10h_bench-pcb-draft6_reviews_draft7.md`). It has not been looked at by a
-person in KiCad, and nothing is ordered (section 5).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+(`notes/2026-12-10h_bench-pcb-draft6_reviews_draft7.md`). Draft 7 was reviewed the same
+two ways (`notes/2026-12-10i_bench-pcb-draft7_reviews.md`): Neon "order draft 7 as it
+is", the agent no must-fix and no should-fix; the board is unchanged since. It has not
+been looked at by a person in KiCad, the owner's checks in section 5 are not done, and
+nothing is ordered.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes" and the owner has not agreed to them yet. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -252,14 +255,15 @@ outline round the -48 V corner on both sides.
   - **Mounting holes**: no track within 4.7 mm of a hole centre (draft 4: 3.4 mm at H2).
   - **Silkscreen**: references on every connector and jumper, K and A at the LEDs and
     K at D2, NC at J7, "+" above and "-48V" below J3 (clear of the wires) and on the back, "3" under pin 3 with "-48V" below it and "6" above pin 6 with "+" above it
-    on the back, "tie 2.5mm" at the tie holes (a 3.6 mm tie does not pass 3.5 mm), the LED2 note ("not for rung 4c") just above the
+    on the back, "tie 2.5mm" at the lower tie hole (a 3.6 mm tie does not pass 3.5 mm), the LED2 note ("not for rung 4c") just above the
     zone line; C4 moved 3.8 mm away from the Pico; text and footprint outlines at least 0.15 mm; KiCad reports no text over
     text, pads or holes. Labels can still have a tented via under them.
   - Supplies 0.8 mm (5V 253 mm, 3V3 262 mm), pair 0.4 mm, 100 nF footprints 2.5 mm
     pitch, resistor rows 5.08 mm apart, mounting holes 5 mm in.
   - KiCad's design-rule check: no errors, nothing unconnected; warnings only for the
     jack's own outline at the board edge and for library tables. Its schematic-parity
-    check warns about every net name (the board's lack the schematic's leading "/"):
+    check warns about every net name (the board's lack the schematic's leading "/")
+    and about the six holes' bill-of-materials flag:
     do not use "update PCB from schematic" on these files.
 - Both files are generated. In `pcb/bench-port/`: `python3 gen.py bench-port.kicad_sch`,
   then `kicad-cli sch export netlist --format kicadsexpr bench-port.kicad_sch -o net.net`,
