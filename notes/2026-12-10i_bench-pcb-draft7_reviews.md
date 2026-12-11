@@ -31,6 +31,10 @@ the real part (contact numbering by meter on the bare board, its underside over 
 `N48` run), jack and C1 stock, the socket tails in 0.8 mm holes, C4's can, the 1:1
 print, a look in KiCad's 3D view, the fab's own minimums, yes or no to C3 to C6.
 
+Later the same day the owner was asked C3 to C6 one by one and said yes to each: the
+dummy load and Rt on jumpers (C3), the reset button (C4), U4 on GP19/GP18 (C5), the
+4.7 kohm pull-down on DE (C6). With that every change C1 to C13 is agreed.
+
 ## Neon's reply on draft 7 as received
 
 ### Verdict

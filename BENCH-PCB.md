@@ -11,7 +11,7 @@ is", the agent no must-fix and no should-fix; the board is unchanged since. It h
 been looked at by a person in KiCad, the owner's checks in section 5 are not done, and
 nothing is ordered.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
-file differs, it says so under "Changes" and the owner has not agreed to them yet. The
+file differs, it says so under "Changes"; the owner has agreed to all of them. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
 
 Decision this rests on (owner, 2026-12-10): build the bench port as a board, as a test
@@ -35,10 +35,10 @@ board for this version.
 |---|---|---|---|
 | C1 **agreed by the owner 2026-12-10** | J1 is a real 8-position jack on the board, so pin 3 (-48 V) is one short trace from J3 to J1 | no jack breakout and no loose W1/W2 wires | keep the screw-terminal breakout off the board and bring only W1, W2 and ground to it |
 | C2 **agreed by the owner 2026-12-10, in the form of section 2.1** | D2 and LED2 + 22 kohm on the board, directly across jack pins 6 and 3, **and** the same pair kept on TB1 as `BENCH-V2.md` 4.3 draws it | section 2.1 | one place only |
-| C3 | A dummy set load (150 + 150 ohm) on a jumper, and Rt on a jumper | rungs 1c, 2, 14 and 16a use a dummy load or want Rt lifted | clip-on resistors |
-| C4 | A reset button on the Pico's RUN pin | the Pico has none | the `RESET` command only |
-| C5 | U4's pins: DE on GP19, D on GP18 (C12; GP7 and GP8 before draft 4) | new; `BENCH-V2.md` names no pins for U4 | any two adjacent free pins |
-| C6 | DE pull-down 4.7 kohm, not 10 kohm | the datasheet allows up to 100 uA of input current [D]; through 10 kohm that is 1.0 V, above the 0.8 V input-low limit | 10 kohm as written, relying on the chip's own pull-down |
+| C3 **agreed by the owner 2026-12-10** | A dummy set load (150 + 150 ohm) on a jumper, and Rt on a jumper | rungs 1c, 2, 14 and 16a use a dummy load or want Rt lifted | clip-on resistors |
+| C4 **agreed by the owner 2026-12-10** | A reset button on the Pico's RUN pin | the Pico has none | the `RESET` command only |
+| C5 **agreed by the owner 2026-12-10** | U4's pins: DE on GP19, D on GP18 (C12; GP7 and GP8 before draft 4) | new; `BENCH-V2.md` names no pins for U4 | any two adjacent free pins |
+| C6 **agreed by the owner 2026-12-10** | DE pull-down 4.7 kohm, not 10 kohm | the datasheet allows up to 100 uA of input current [D]; through 10 kohm that is 1.0 V, above the 0.8 V input-low limit | 10 kohm as written, relying on the chip's own pull-down |
 | C7 **owner 2026-12-10 ("fix all of those", after the reviews)** | JP1 and JP2 are three-pin selectors (driver 1, pair, driver 2), one for W1 and one for W2; JP3 and JP4 are gone | with one cap per selector both drivers cannot be on the pair at once | four two-pin jumpers and the rule "never both" |
 | C8 **as C7** | J10 reads 5V, GND, 3V3, GND | a slipped probe between neighbours no longer joins 5 V to the Pico's 3.3 V rail | 5V, 3V3, GND, GND |
 | C10 **owner 2026-12-10 ("do draft 3, fix all of those", after the second reviews)** | J3's two screws are swapped: -48 V on the jack side, "+" on the outside; D2 and R17 are turned to run up and down the board beside it; two 2.7 mm holes for a cable tie beside J3 | the `N48` track no longer passes in front of the "+" wire entry; the feed wires can be tied down | draft 2's order and no tie |
@@ -47,8 +47,8 @@ board for this version.
 | C12 **owner 2026-12-10 ("do the pin swap version as draft 4")** | Six signals move to the Pico's right-hand column: EN1# GP22, EN0# GP21, RX1 GP17, RX0 GP16, DE GP19, D GP18. GP2 to GP5, GP7 and GP8 become spares on J12 | the chips sit on that side: 665 mm less track, 48 fewer vias, the ground plane in one piece (against draft 3) | the old pins and the placement changes only (3265 mm, 91 vias) |
 | C9 **owner 2026-12-10 ("fix all of those", after the first reviews)** | LED2b sits on the ground side of its 22 kohm (GND, LED2b, R17, `N48`) | neither LED pin is near -48 V; `N48` reaches only R17's far end | resistor on the ground side |
 
-The reviews agree with C3 to C6 (Neon, with a clearer label at JP6, which draft 2 has);
-the owner's yes to C3 to C6 is still not recorded.
+C1 to C13 are all agreed by the owner (C3 to C6 asked one by one on 2026-12-10, after
+the reviews of draft 7, which agreed with them).
 
 ### 2.1 Lamp and diode in both places; a second board as the jack breakout
 
