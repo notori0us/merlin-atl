@@ -7,9 +7,9 @@ turned J3 to the board edge (C13, `f`). On draft 6 Neon said "ready to order" an
 agent found no must-fix; draft 7 is draft 6 with their small remaining items
 (`notes/2026-12-10h_bench-pcb-draft6_reviews_draft7.md`). Draft 7 was reviewed the same
 two ways (`notes/2026-12-10i_bench-pcb-draft7_reviews.md`): Neon "order draft 7 as it
-is", the agent no must-fix and no should-fix; the board is unchanged since. It has not
-been looked at by a person in KiCad, the owner's checks in section 5 are not done, and
-nothing is ordered.** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
+is", the agent no must-fix and no should-fix; the board is unchanged since. The owner
+opened it in KiCad on 2026-12-11. Whether the owner's checks in section 5 were done is
+not recorded.** **Ordered 2026-12-11 (owner's word): the parts at Mouser and the bare boards at a board house; what each order held was not seen here (`notes/2026-12-11a_bench-pcb-ordered.md`).** It turns the circuit of `BENCH-V2.md` section 4 into one through-hole board
 that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where this
 file differs, it says so under "Changes"; the owner has agreed to all of them. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
@@ -231,7 +231,7 @@ outline round the -48 V corner on both sides.
   rendering of the bare board), `bench-port-board.pdf`, `bench-port-bottom.pdf`,
   `bench-port-silk.pdf`; manufacturing files `bench-port-gerbers-draft7.zip` (two copper
   layers, two masks, two silkscreens, outline, plated and unplated drill files apart).
-  **Not reviewed, not looked at by a person and not ordered.** Placed and routed by
+  **Reviewed as the status line says; ordered 2026-12-11.** Placed and routed by
   `board.py`. Figures are [computed by `board.py` and by the simplicity pass's two
   scripts over the board file].
   - **Feed corner drawn by hand, top layer only.** `N48` 0.8 mm, 37 mm: J3's lower screw

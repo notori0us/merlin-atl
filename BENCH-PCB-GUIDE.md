@@ -1,7 +1,7 @@
 # BENCH-PCB-GUIDE.md: how the bench board works, and how to build it
 
-**Status: 2026-12-11, for draft 7. Written for a first board. Nothing is ordered or
-built.** This is the reading guide; it owns no facts. Nets and values: `BENCH-PCB.md` 3.
+**Status: 2026-12-11, for draft 7. Written for a first board. Parts and boards were
+ordered on 2026-12-11 (owner's word); nothing is built.** This is the reading guide; it owns no facts. Nets and values: `BENCH-PCB.md` 3.
 Circuit reasons, feed, rules, sittings: `BENCH-V2.md`. Parts with Mouser numbers:
 `pcb/bench-port/PARTS-MOUSER.md`. What this file says about soldering, KiCad and the
 board house is general practice, from memory, not checked against a source.

@@ -131,6 +131,7 @@ session.
 | 25 | `2026-12-10g_bench-pcb-draft5_reviews_draft6.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Neon's review of draft 5 (reply as received), what draft 6 did with it. |
 | 26 | `2026-12-10h_bench-pcb-draft6_reviews_draft7.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Reviews of draft 6 (Neon: ready to order; agent: no must-fix) and the late agent report on draft 5; what draft 7 did with them. |
 | 27 | `2026-12-10i_bench-pcb-draft7_reviews.md` | 2026-12-10, on sagitta | never part of `NOTES.md` | - | - | Not bench work. The two reviews of draft 7: Neon "order as it is", agent no must-fix and no should-fix; what is left for the owner. |
+| 28 | `2026-12-11a_bench-pcb-ordered.md` | 2026-12-11, on sagitta | never part of `NOTES.md` | - | - | Not bench work. Board explained to the owner (the guide), Mouser parts list, merge to `main`, the owner's word that parts and boards are ordered; what is still to buy. |
 | 13 | `planning_next-session_not-done-yet_as-of-2026-12-07.md` | written 2026-12-05, amended to 2026-12-06 02:00; frozen 2026-12-07 00:07 | L3546-3605 | N - 3505 | 100 | "Next session" list of 2026-12-05 with later todos (two emulators, scenario enumeration, functions not yet captured, list of sounds, deferred idea of driving the pair from the AD3) and "Not done yet". Mostly overtaken; kept as a snapshot. |
 
 Old line order, for the proof in section 5: 1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.

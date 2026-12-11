@@ -1,6 +1,7 @@
 # PARTS-MOUSER.md: what to buy for the board, checked at Mouser
 
-**Status: 2026-12-11, for draft 7. Nothing ordered.** Part numbers, stock, life-cycle state
+**Status: 2026-12-11, for draft 7. The owner placed a Mouser order on
+2026-12-11; whether it matches this list line for line was not seen here.** Part numbers, stock, life-cycle state
 and unit price at quantity 1 are from Mouser's search API on 2026-12-11 [D, that day].
 Fit of each part in its footprint is not checked beyond what `BENCH-PCB.md` 5 says; the
 1:1 print is the check. Quantities cover board A and board B (`BENCH-PCB.md` 2.1) with
