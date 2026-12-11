@@ -4,7 +4,7 @@
 and unit price at quantity 1 are from Mouser's search API on 2026-12-11 [D, that day].
 Fit of each part in its footprint is not checked beyond what `BENCH-PCB.md` 5 says; the
 1:1 print is the check. Quantities cover board A and board B (`BENCH-PCB.md` 2.1) with
-spares. Owned and not listed: two Pico 2 W with headers, M3 screws and standoffs, wire.
+spares. Owned and not listed: two Pico 2 W and loose headers for them (`BENCH-V2-PARTS.md`). Not looked up: M3 screws and standoffs.
 
 ## 1. On the boards
 
