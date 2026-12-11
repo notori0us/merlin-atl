@@ -14,6 +14,9 @@ that replaces the breadboard. Values and rules are those of `BENCH-V2.md`; where
 file differs, it says so under "Changes"; the owner has agreed to all of them. The
 sittings, rungs and safety rules of `BENCH-V2.md` are unchanged.
 
+How it works and how to build it, for a first reading: `BENCH-PCB-GUIDE.md`. Parts with
+Mouser numbers (2026-12-11): `pcb/bench-port/PARTS-MOUSER.md`.
+
 Decision this rests on (owner, 2026-12-10): build the bench port as a board, as a test
 fixture, instead of on the breadboard. Reversible until the board is ordered.
 
