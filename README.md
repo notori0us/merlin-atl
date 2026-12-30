@@ -17,3 +17,9 @@ Where to start:
 
 The raw captures and audio are too large for git and are not here. `CLAUDE.md` holds
 the working rules for the AI assistant used on this project.
+
+## License
+
+MIT, see `LICENSE`. It covers the project's own work: documents, tools, captures, the
+emulator and the board design. The patent texts and figures under `patents/` are copies
+of public patent documents and are not covered by it.
