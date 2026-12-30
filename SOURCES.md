@@ -20,6 +20,10 @@ SM Service Manual, UG User's Guide, IG Installation Guide, S25 System 25 manual.
 
 ## 1. In the folder
 
+The manuals are AT&T's and are not in the git repository: `manuals/` exists only in the
+working folder (`.gitignore`). The same goes for the saved patent pages (`.html`); the
+patent text (`.txt`) and figures are in git.
+
 | Key | File under `manuals/` | Document | Read | Gives | Lacks |
 |---|---|---|---|---|---|
 | AM | `merlin-206-410-820-fp2-admin-manual` | Administration Manual, Feature Package 2, 999-504-136 IS, Issue 2, Sept 1985, 42 pp. | pages below; an agent in full | control unit drawing with option switches, default button layouts, administration, feature chart | anything electrical; a display set (p. 32 knows two 34-button sets only); memory retention |

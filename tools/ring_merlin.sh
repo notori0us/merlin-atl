@@ -6,8 +6,8 @@
 # --seconds=N (1-240, default 120): the far end hangs up N s after the answer.
 # --silent: when answered, the far end is silent (application Wait) instead of hold music.
 #
-# Path:  lyra -> ssh user@jump-host (sagitta)
-#             -> ssh -i ~/.ssh/id_ansible user@pbx-host (Asterisk VM)
+# Path:  lyra -> ssh $RING_MERLIN_JUMP (sagitta)
+#             -> ssh -i ~/.ssh/id_ansible $RING_MERLIN_PBX (Asterisk VM)
 #             -> sudo -n asterisk -rx '<cli command>'
 #
 # Real run:  channel originate PJSIP/<EXT> application MusicOnHold default,<N>
@@ -26,8 +26,9 @@
 # issues one Asterisk CLI command and nothing else. No reloads, no file edits.
 set -euo pipefail
 
-JUMP=user@jump-host
-PBX=user@pbx-host
+# The two hops are set in the environment (kept out of the public repository).
+JUMP=${RING_MERLIN_JUMP:?set RING_MERLIN_JUMP to the jump host, as user@host}
+PBX=${RING_MERLIN_PBX:?set RING_MERLIN_PBX to the Asterisk VM, as user@host}
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=5"
 MOH_SECONDS=120
 

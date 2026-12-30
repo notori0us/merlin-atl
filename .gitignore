@@ -10,3 +10,9 @@ captures/*.npz
 __pycache__/
 # written into the current folder by the Digilent Adept runtime on every AD3 run
 DebugErc.log
+# not published: AT&T's manuals, the pre-reorganisation archives, saved patent pages
+manuals/
+backups/
+patents/*.html
+# private notes for this folder (house network, host logins)
+CLAUDE.local.md

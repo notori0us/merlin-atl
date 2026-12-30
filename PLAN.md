@@ -176,3 +176,7 @@ Newest last; append one line per session or milestone.
   level, new receiver and feed, firmware in stages with ten-slot timing; every step
   checked by Gemini 4 Neon (`notes/2026-12-09a`). Nothing ordered. Repository published
   to a private GitHub remote. The phases table and "Next" above are not yet revised.
+- 2026-12-30 (on sagitta, no bench work): repository made public at Chris's word. History
+  rewritten first: manuals, `backups/` and saved patent pages removed from every commit,
+  host addresses replaced, the house phone network section moved to `CLAUDE.local.md`.
+  The earlier history is kept in the private repository `notori0us/merlin-atl-archive`.

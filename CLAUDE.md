@@ -6,15 +6,18 @@ Chris's bench. Goal: a set emulator and a "mini Merlin" control unit, long term 
 custom PCB. "Merlin" here always means this, not Asuswrt-Merlin.
 
 This folder on lyra is the working copy and the authority. It is a git repository
-(since 2026-12-07) for the documents, tools and decoded captures, with a private remote
-on GitHub since 2026-12-09: `git@github.com:notori0us/merlin-atl.git` (private; the
-public sibling is `notori0us/merlin-emu`). The remote was created from the checkout on
-sagitta (`~/workspace/merlin-atl`), which pushed `main`; lyra gets it with
-`git remote add origin <that URL>` and `git pull origin main`, until then lyra lacks the
-commits made on sagitta on 2026-12-09. The raw captures and audio are too big for git
-(`.gitignore`) and exist only in the folder on lyra and in the copy on sagitta (last
-refreshed 2026-12-09 00:14). Commit when Chris asks or at the end of a session's
-write-up; push to the remote with it.
+(since 2026-12-07) for the documents, tools and decoded captures. The remote is
+`git@github.com:notori0us/merlin-atl.git`, **public since 2026-12-30**. The history was
+rewritten that day for publication: the manuals, the `backups/` archives and the saved
+patent pages were taken out of every commit and host addresses were replaced, so a
+clone made before then must be re-cloned or reset to `origin/main` (commit IDs in notes
+written before 2026-12-30 are the old ones). The raw captures and audio are too big for
+git (`.gitignore`) and exist only in the folder on lyra and in the copy on sagitta.
+Commit when Chris asks or at the end of a session's write-up; push to the remote with it.
+
+**The repository is public: nothing private goes into a tracked file.** No addresses,
+host logins, phone numbers or house network detail (those live in `CLAUDE.local.md`,
+which git ignores), and no copyrighted manuals or scans of them (`manuals/` is ignored).
 
 ## Read first
 
@@ -52,8 +55,9 @@ One subject per document; each fact has one home and the others link to it.
 | Offline analyses of the captures (flag-bit census, timing study, sound synthesis): method, tables, raw checks | `notes/analysis-2026-12-07/` |
 
 Folders: `captures/` (decoded `.txt`, raw `.csv.zst`, audio `.wav`/`.npz`/`.png`, microphone
-`.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted), `patents/`,
-`backups/` (document and tool archives from before the reorganisation), `sounds/`
+`.wav`), `tools/`, `notes/`, `manuals/` (`incoming/` = downloads, untrusted; local only, not in
+git), `patents/` (text and figures; the saved `.html` pages are local only), `backups/`
+(document and tool archives from before the reorganisation; local only), `sounds/`
 (synthesised examples, never evidence), `emu/` (the software emulators), `.venv/`
 (project Python with numpy, matplotlib, faster-whisper).
 
